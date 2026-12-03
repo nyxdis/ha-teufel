@@ -28,6 +28,7 @@ from homeassistant.components.media_player import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
     ATTR_SUPPORTED_FEATURES,
+    EVENT_HOMEASSISTANT_STOP,
     SERVICE_MEDIA_NEXT_TRACK,
     SERVICE_MEDIA_PAUSE,
     SERVICE_MEDIA_PLAY,
@@ -215,7 +216,10 @@ async def test_no_reconnect_while_home_assistant_stops(
     stereo_client: FakeTssdkClient,
     freezer: FrozenDateTimeFactory,
 ) -> None:
-    hass.set_state(CoreState.stopping)
+    hass.bus.async_fire_internal(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+    # The HTTP session closes after the state went back to not_running.
+    hass.set_state(CoreState.not_running)
     stereo_client.drop()
     freezer.tick(timedelta(seconds=RECONNECT_DELAY + 1))
     async_fire_time_changed(hass)
@@ -231,10 +235,15 @@ async def test_reconnect_timer_skips_refresh_while_stopping(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     stereo_client.drop()
-    hass.set_state(CoreState.stopping)
+    hass.bus.async_fire_internal(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+    hass.set_state(CoreState.not_running)
     freezer.tick(timedelta(seconds=RECONNECT_DELAY + 1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
+    assert stereo_client.connects == 1
+    # A refresh requested after the stop does not connect either.
+    await stereo.runtime_data.async_refresh()
     assert stereo_client.connects == 1
     hass.set_state(CoreState.running)
 
