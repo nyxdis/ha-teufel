@@ -7,6 +7,10 @@ Motiv Home. It talks to the device's local HTTP API through
 the device's event queue (push), and re-reads everything every 60 seconds as
 a fallback.
 
+This is a community project. It is not made, endorsed or supported by
+Lautsprecher Teufel GmbH; "Teufel" and the Teufel logo are their trademarks
+and are used here only to show which devices the integration works with.
+
 ## Features
 
 - **Media player**: on/off (network standby), volume, mute, input selection
@@ -37,8 +41,8 @@ disabled; enable them in the device page if you need them.
 
 Other Teufel StreamSDK devices should work. Devices that announce themselves
 as `_teufelstreaming._tcp` (for example the Stereo M 2) run a different
-firmware without this API and are not supported. Raumfeld devices are handled
-by Home Assistant's own Teufel Raumfeld integration.
+firmware without this API and are not supported. For Raumfeld devices, see
+[teufel_raumfeld](https://github.com/B5r1oJ0A9G/teufel_raumfeld).
 
 ## Installation
 
