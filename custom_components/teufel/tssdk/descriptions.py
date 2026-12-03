@@ -154,6 +154,7 @@ def _number(
     step: float = 1,
     unit: str | None = None,
     enabled: bool = False,
+    mode: NumberMode = NumberMode.SLIDER,
     **kwargs: Any,
 ) -> TssdkNumberDescription:
     return TssdkNumberDescription(
@@ -165,12 +166,16 @@ def _number(
         native_max_value=maximum,
         native_step=step,
         native_unit_of_measurement=unit,
-        mode=NumberMode.SLIDER,
+        mode=mode,
         entity_category=CONFIG,
         entity_registry_enabled_default=enabled,
         **kwargs,
     )
 
+
+# The STEREO M 2 accepts any timer value from 0 (off) up; auto off needs at
+# least 60 s. One day is a generous upper bound for the UI.
+MAX_TIMER = 86400
 
 NUMBERS: tuple[TssdkNumberDescription, ...] = (
     _number(
@@ -201,9 +206,10 @@ NUMBERS: tuple[TssdkNumberDescription, ...] = (
         "Standby timer",
         "mdi:timer-outline",
         0,
-        3600,
+        MAX_TIMER,
         step=60,
         unit=UnitOfTime.SECONDS,
+        mode=NumberMode.BOX,
         enabled=True,
     ),
     _number(
@@ -212,9 +218,10 @@ NUMBERS: tuple[TssdkNumberDescription, ...] = (
         "Auto off timer",
         "mdi:timer-off-outline",
         0,
-        3600,
+        MAX_TIMER,
         step=60,
         unit=UnitOfTime.SECONDS,
+        mode=NumberMode.BOX,
     ),
 )
 
