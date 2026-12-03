@@ -11,6 +11,8 @@ from . import TeufelConfigEntry
 from .coordinator import TeufelCoordinator
 from .descriptions import SENSORS, TeufelSensorDescription
 from .entity import TeufelEntity
+from .tssdk.coordinator import TssdkCoordinator
+from .tssdk.platforms import async_setup_sensors
 
 PARALLEL_UPDATES = 0
 
@@ -21,6 +23,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add a sensor for each value the device has."""
+    if isinstance(entry.runtime_data, TssdkCoordinator):
+        await async_setup_sensors(hass, entry, async_add_entities)
+        return
     coordinator = entry.runtime_data
     async_add_entities(
         TeufelSensor(coordinator, description)

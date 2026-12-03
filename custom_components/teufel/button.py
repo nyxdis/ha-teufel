@@ -10,6 +10,8 @@ from . import TeufelConfigEntry
 from .coordinator import TeufelCoordinator
 from .descriptions import BUTTONS, TeufelButtonDescription
 from .entity import TeufelEntity
+from .tssdk.coordinator import TssdkCoordinator
+from .tssdk.platforms import async_setup_buttons
 
 PARALLEL_UPDATES = 1
 
@@ -20,6 +22,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add a button for each action the device supports."""
+    if isinstance(entry.runtime_data, TssdkCoordinator):
+        await async_setup_buttons(hass, entry, async_add_entities)
+        return
     coordinator = entry.runtime_data
     async_add_entities(
         TeufelButton(coordinator, description)

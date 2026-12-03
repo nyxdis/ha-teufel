@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Teufel-Gerät hinzufügen",
-        "description": "Hostname oder IP-Adresse eines Teufel-Geräts mit StreamSDK-Firmware (z. B. Cinebar Pro 2).",
+        "description": "Hostname oder IP-Adresse eines Teufel-Geräts, das du mit der Teufel-Home-App steuerst (z. B. Cinebar Pro 2, Motiv Home, STEREO M 2).",
         "data": {
           "host": "Host"
         },

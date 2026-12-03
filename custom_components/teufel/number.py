@@ -11,6 +11,8 @@ from . import TeufelConfigEntry
 from .coordinator import TeufelCoordinator
 from .descriptions import NUMBERS, TeufelNumberDescription
 from .entity import TeufelEntity
+from .tssdk.coordinator import TssdkCoordinator
+from .tssdk.platforms import async_setup_numbers
 
 PARALLEL_UPDATES = 0
 
@@ -28,6 +30,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add a number entity for each writable numeric setting the device has."""
+    if isinstance(entry.runtime_data, TssdkCoordinator):
+        await async_setup_numbers(hass, entry, async_add_entities)
+        return
     coordinator = entry.runtime_data
     async_add_entities(
         TeufelNumber(coordinator, description)

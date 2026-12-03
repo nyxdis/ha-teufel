@@ -33,6 +33,8 @@ from .const import (
 )
 from .coordinator import TeufelCoordinator
 from .entity import TeufelEntity, find_option, option_value
+from .tssdk.coordinator import TssdkCoordinator
+from .tssdk.media_player import async_setup_media_player
 
 PARALLEL_UPDATES = 1
 
@@ -71,6 +73,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the media player."""
+    if isinstance(entry.runtime_data, TssdkCoordinator):
+        await async_setup_media_player(hass, entry, async_add_entities)
+        return
     coordinator = entry.runtime_data
     if coordinator.data.node(PATH_POWER) is not None:
         async_add_entities([TeufelMediaPlayer(coordinator)])

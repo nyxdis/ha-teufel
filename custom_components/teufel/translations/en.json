@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Add a Teufel device",
-        "description": "Enter the host name or IP address of a Teufel device with StreamSDK firmware (e.g. Cinebar Pro 2).",
+        "description": "Enter the host name or IP address of a Teufel device that you control with the Teufel Home app (e.g. Cinebar Pro 2, Motiv Home, STEREO M 2).",
         "data": {
           "host": "Host"
         },

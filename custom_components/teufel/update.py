@@ -21,6 +21,8 @@ from . import TeufelConfigEntry
 from .const import PATH_FW_DOWNLOAD, PATH_FW_INSTALL, PATH_FW_STATUS, PATH_VERSION
 from .coordinator import TeufelCoordinator
 from .entity import TeufelEntity
+from .tssdk.coordinator import TssdkCoordinator
+from .tssdk.update import async_setup_update
 
 PARALLEL_UPDATES = 1
 
@@ -53,6 +55,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the firmware update entity if the device reports update status."""
+    if isinstance(entry.runtime_data, TssdkCoordinator):
+        await async_setup_update(hass, entry, async_add_entities)
+        return
     coordinator = entry.runtime_data
     if coordinator.data.node(PATH_FW_STATUS) is not None:
         async_add_entities([TeufelFirmwareUpdate(coordinator)])

@@ -10,6 +10,8 @@ from homeassistant.core import HomeAssistant
 
 from . import TeufelConfigEntry
 from .const import PATH_MAC, PATH_MEMBER_ID, PATH_SERIAL
+from .tssdk.coordinator import TssdkCoordinator
+from .tssdk.diagnostics import tssdk_diagnostics
 
 REDACT_PATHS = {PATH_MAC, PATH_MEMBER_ID, PATH_SERIAL}
 REDACT_KEYS = {CONF_HOST, "systemMemberId", "serial", "uuid"}
@@ -20,6 +22,8 @@ async def async_get_config_entry_diagnostics(
 ) -> dict[str, Any]:
     """Return everything the integration knows about the device."""
     coordinator = entry.runtime_data
+    if isinstance(coordinator, TssdkCoordinator):
+        return tssdk_diagnostics(dict(entry.data), coordinator)
     data = coordinator.data
     nodes = {
         path: "**REDACTED**"

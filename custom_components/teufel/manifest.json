@@ -1,6 +1,9 @@
 {
   "domain": "teufel",
   "name": "Teufel",
+  "after_dependencies": [
+    "media_source"
+  ],
   "codeowners": [
     "@nyxdis"
   ],
@@ -10,10 +13,12 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/nyxdis/ha-teufel/issues",
   "loggers": [
-    "aiostreamsdk"
+    "aiostreamsdk",
+    "aiotssdk"
   ],
   "requirements": [
-    "aiostreamsdk==0.1.0"
+    "aiostreamsdk==0.1.0",
+    "aiotssdk==0.1.0"
   ],
   "version": "0.2.0",
   "zeroconf": [
@@ -22,6 +27,9 @@
       "properties": {
         "vendor": "teufel*"
       }
+    },
+    {
+      "type": "_teufelstreaming._tcp.local."
     }
   ]
 }

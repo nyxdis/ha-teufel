@@ -5,13 +5,24 @@ from __future__ import annotations
 from typing import Any
 
 from aiostreamsdk import StreamSDKClient, StreamSDKError, unwrap
+from aiotssdk import TssdkClient, TssdkError, get_device_info
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import probatio
 
-from .const import DOMAIN, PATH_DEVICE_NAME, PATH_MEMBER_ID, PATH_VENDOR
+from .const import (
+    API_TSSDK,
+    CONF_API,
+    DOMAIN,
+    PATH_DEVICE_NAME,
+    PATH_MEMBER_ID,
+    PATH_VENDOR,
+)
+from .tssdk.const import DEFAULT_PORT as TSSDK_PORT
+
+TSSDK_SERVICE = "_teufelstreaming._tcp.local."
 
 USER_SCHEMA = probatio.Schema({probatio.Required(CONF_HOST): str})
 
@@ -29,6 +40,7 @@ class TeufelConfigFlow(ConfigFlow, domain=DOMAIN):
         """Start with nothing discovered."""
         self._host: str | None = None
         self._name: str | None = None
+        self._data: dict[str, Any] = {}
 
     async def _probe(self, host: str) -> tuple[str, str]:
         """Return the device's member id and name, or raise."""
@@ -42,6 +54,26 @@ class TeufelConfigFlow(ConfigFlow, domain=DOMAIN):
             raise StreamSDKError("Device did not report a member id")
         return str(member_id), str(name or "Teufel")
 
+    async def _probe_tssdk(self, host: str) -> tuple[str, str, int]:
+        """Return a TSSDK device's id, name and WAMP port, or raise TssdkError."""
+        info = await get_device_info(host)
+        port = info.wamp_port or TSSDK_PORT
+        client = TssdkClient(host, async_get_clientsession(self.hass), port=port)
+        try:
+            await client.connect()
+        finally:
+            await client.close()
+        return info.device_id, info.name or info.product_name or "Teufel", port
+
+    async def _probe_any(self, host: str) -> tuple[str, str, dict[str, Any]]:
+        """Identify a TSSDK or StreamSDK device; returns id, name and entry data."""
+        try:
+            device_id, name, port = await self._probe_tssdk(host)
+        except TssdkError:
+            member_id, name = await self._probe(host)
+            return member_id, name, {CONF_HOST: host}
+        return device_id, name, {CONF_HOST: host, CONF_API: API_TSSDK, CONF_PORT: port}
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -50,15 +82,15 @@ class TeufelConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
             try:
-                member_id, name = await self._probe(host)
+                device_id, name, data = await self._probe_any(host)
             except NotTeufelDevice:
                 errors["base"] = "not_teufel_device"
             except StreamSDKError:
                 errors["base"] = "cannot_connect"
             else:
-                await self.async_set_unique_id(member_id)
-                self._abort_if_unique_id_configured(updates={CONF_HOST: host})
-                return self.async_create_entry(title=name, data={CONF_HOST: host})
+                await self.async_set_unique_id(device_id)
+                self._abort_if_unique_id_configured(updates=data)
+                return self.async_create_entry(title=name, data=data)
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, user_input),
@@ -68,9 +100,11 @@ class TeufelConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_zeroconf(
         self, discovery_info: ZeroconfServiceInfo
     ) -> ConfigFlowResult:
-        """Handle a device announced as ``_sues800device._tcp``."""
+        """Handle a device announced as ``_sues800device._tcp`` or ``_teufelstreaming._tcp``."""
         if discovery_info.ip_address.version != 4:
             return self.async_abort(reason="not_ipv4_address")
+        if discovery_info.type == TSSDK_SERVICE:
+            return await self._discovered_tssdk(discovery_info)
         properties = discovery_info.properties
         if not str(properties.get("vendor", "")).lower().startswith("teufel"):
             return self.async_abort(reason="not_teufel_device")
@@ -84,6 +118,31 @@ class TeufelConfigFlow(ConfigFlow, domain=DOMAIN):
 
         self._host = host
         self._name = properties.get("name") or properties.get("productName") or "Teufel"
+        self._data = {CONF_HOST: host}
+        self.context["title_placeholders"] = {"name": self._name}
+        return await self.async_step_zeroconf_confirm()
+
+    async def _discovered_tssdk(
+        self, discovery_info: ZeroconfServiceInfo
+    ) -> ConfigFlowResult:
+        """A TSSDK device (e.g. STEREO M 2) found through zeroconf."""
+        properties = discovery_info.properties
+        device_id = properties.get("deviceId")
+        if not device_id:
+            return self.async_abort(reason="cannot_connect")
+        host = str(discovery_info.ip_address)
+        data = {
+            CONF_HOST: host,
+            CONF_API: API_TSSDK,
+            CONF_PORT: discovery_info.port or TSSDK_PORT,
+        }
+        await self.async_set_unique_id(device_id)
+        self._abort_if_unique_id_configured(updates=data)
+        self._host = host
+        self._data = data
+        self._name = (
+            properties.get("deviceName") or properties.get("productName") or "Teufel"
+        )
         self.context["title_placeholders"] = {"name": self._name}
         return await self.async_step_zeroconf_confirm()
 
@@ -95,7 +154,7 @@ class TeufelConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="cannot_connect")
         if user_input is not None:
             return self.async_create_entry(
-                title=self._name or "Teufel", data={CONF_HOST: self._host}
+                title=self._name or "Teufel", data=self._data
             )
         self._set_confirm_only()
         return self.async_show_form(
@@ -112,17 +171,15 @@ class TeufelConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
             try:
-                member_id, _ = await self._probe(host)
+                device_id, _, data = await self._probe_any(host)
             except NotTeufelDevice:
                 errors["base"] = "not_teufel_device"
             except StreamSDKError:
                 errors["base"] = "cannot_connect"
             else:
-                await self.async_set_unique_id(member_id)
+                await self.async_set_unique_id(device_id)
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
-                return self.async_update_reload_and_abort(
-                    entry, data_updates={CONF_HOST: host}
-                )
+                return self.async_update_reload_and_abort(entry, data_updates=data)
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
