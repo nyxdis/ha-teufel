@@ -218,7 +218,10 @@ async def test_connection_loss_and_reconnect(
     stereo_client.offline = True
     stereo_client.drop()
     await hass.async_block_till_done()
-    assert hass.states.get(player(hass)).state == STATE_UNAVAILABLE
+    assert hass.states.get(player(hass)).state == STATE_OFF
+    assert hass.states.get(eid(hass, "switch", "button_lock")).state == (
+        STATE_UNAVAILABLE
+    )
 
     stereo_client.offline = False
     stereo_client.values["audiocontrol.volume"] = 12
@@ -231,13 +234,17 @@ async def test_connection_loss_and_reconnect(
     assert stereo_client.connects == 2
 
 
-async def test_poll_failure_marks_unavailable_then_recovers(
+async def test_unreachable_device_is_off_then_recovers(
     hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
 ) -> None:
     stereo_client.offline = True
+    stereo_client.connected = False
     async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL)
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert hass.states.get(player(hass)).state == STATE_UNAVAILABLE
+    assert hass.states.get(player(hass)).state == STATE_OFF
+    assert hass.states.get(eid(hass, "switch", "button_lock")).state == (
+        STATE_UNAVAILABLE
+    )
 
     stereo_client.offline = False
     stereo_client.connected = False
@@ -765,4 +772,4 @@ async def test_diagnostics_redacts_identifiers(
         assert secret not in text, secret
     assert diag["properties"]["audiocontrol.volume"] == 31
     assert diag["discovery"]["model_name"] == "Stereo_M_2"
-    assert diag["connected"] is True
+    assert diag["online"] is True
