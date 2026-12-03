@@ -1,0 +1,2005 @@
+{
+  "getData": {
+    "firmwareupdate:checkForUpdate": {
+      "path": "firmwareupdate:checkForUpdate",
+      "type": "action"
+    },
+    "firmwareupdate:updateStatus": {
+      "path": "firmwareupdate:updateStatus",
+      "type": "value",
+      "value": {
+        "type": "firmwareUpdateStatus",
+        "firmwareUpdateStatus": {
+          "downloadProgress": 0,
+          "state": "idle"
+        }
+      }
+    },
+    "googlecastlite:/usageReport": {
+      "path": "googlecastlite:/usageReport",
+      "type": "value",
+      "title": "Send device usage and crash reports to Google",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "network:airplaneMode": {
+      "path": "network:airplaneMode",
+      "type": "value",
+      "title": "Airplane Mode",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "player:micMute": {
+      "path": "player:micMute",
+      "type": "value",
+      "title": "Mic-mute",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "player:player/data": {
+      "path": "player:player/data",
+      "type": "value",
+      "value": {
+        "state": "stopped",
+        "error": "",
+        "keepActive": false,
+        "playId": {
+          "systemMemberId": "stream1955cinebarpro-00000000-0000-4000-8000-000000000000",
+          "timestamp": 5462757170
+        },
+        "streamerError": {}
+      }
+    },
+    "player:silenceState": {
+      "path": "player:silenceState",
+      "type": "value",
+      "title": "Silence state",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      }
+    },
+    "player:volume": {
+      "path": "player:volume",
+      "type": "value",
+      "title": "Volume",
+      "value": {
+        "type": "i32_",
+        "i32_": 23
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "0",
+        "max": "100"
+      }
+    },
+    "powermanager:goReboot": {
+      "path": "powermanager:goReboot",
+      "type": "action"
+    },
+    "powermanager:target": {
+      "path": "powermanager:target",
+      "type": "value",
+      "value": {
+        "type": "powerTarget",
+        "powerTarget": {
+          "nextReason": "none",
+          "nextTarget": "none",
+          "reason": "idleTimer",
+          "target": "networkStandby"
+        }
+      }
+    },
+    "settings:/bluetooth/alwaysPairable": {
+      "path": "settings:/bluetooth/alwaysPairable",
+      "type": "value",
+      "title": "Always pairable",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/bluetooth/autoConnectMode": {
+      "path": "settings:/bluetooth/autoConnectMode",
+      "type": "value",
+      "title": "Auto-connect to last known A2DP source on startup",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/bluetooth/connectableMode": {
+      "path": "settings:/bluetooth/connectableMode",
+      "type": "value",
+      "title": "Bluetooth connectable mode",
+      "value": {
+        "type": "bluetoothConnectableMode",
+        "bluetoothConnectableMode": "multi"
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/bluetooth/connectableModes"
+      }
+    },
+    "settings:/bluetooth/micVolume": {
+      "path": "settings:/bluetooth/micVolume",
+      "type": "value",
+      "title": "Mic volume",
+      "value": {
+        "type": "i32_",
+        "i32_": 100
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "0",
+        "max": "100"
+      }
+    },
+    "settings:/deviceName": {
+      "path": "settings:/deviceName",
+      "type": "value",
+      "title": "Gerätename",
+      "value": {
+        "type": "string_",
+        "string_": "Cinebar"
+      },
+      "modifiable": true
+    },
+    "settings:/dspc/dspcBass": {
+      "path": "settings:/dspc/dspcBass",
+      "type": "value",
+      "title": "Bass",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/dspc/dspcMidrange": {
+      "path": "settings:/dspc/dspcMidrange",
+      "type": "value",
+      "title": "Attenuation",
+      "value": {
+        "type": "double_",
+        "double_": -30
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "min": "-120",
+        "max": "0"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/dspc/dspcTreble": {
+      "path": "settings:/dspc/dspcTreble",
+      "type": "value",
+      "title": "Treble",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/dspc/dynamoreEnabled": {
+      "path": "settings:/dspc/dynamoreEnabled",
+      "type": "value",
+      "title": "Dynamore",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/dspc/ecoModeEnabled": {
+      "path": "settings:/dspc/ecoModeEnabled",
+      "type": "value",
+      "title": "EcoMode feature activation switch",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/hdmi/volume": {
+      "path": "settings:/hdmi/volume",
+      "type": "value",
+      "title": "Volume",
+      "value": {
+        "type": "i32_",
+        "i32_": 40
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "0",
+        "max": "100"
+      }
+    },
+    "settings:/imx8AudioFramework/cecEnabled": {
+      "path": "settings:/imx8AudioFramework/cecEnabled",
+      "type": "value",
+      "title": "CEC enabled",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/imx8AudioFramework/dts/dialogControl": {
+      "path": "settings:/imx8AudioFramework/dts/dialogControl",
+      "type": "value",
+      "title": "Dialog Objects Gain",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "0",
+        "max": "6"
+      }
+    },
+    "settings:/imx8AudioFramework/dts/directMode": {
+      "path": "settings:/imx8AudioFramework/dts/directMode",
+      "type": "value",
+      "title": "Direct Mode",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/imx8AudioFramework/dts/drcPercent": {
+      "path": "settings:/imx8AudioFramework/dts/drcPercent",
+      "type": "value",
+      "title": "Dynamic Range Control",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "0",
+        "max": "100"
+      }
+    },
+    "settings:/imx8AudioFramework/lipSyncConf": {
+      "path": "settings:/imx8AudioFramework/lipSyncConf",
+      "type": "value",
+      "title": "LipSync",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "0",
+        "max": "200"
+      },
+      "valueUnit": "ms"
+    },
+    "settings:/mediaPlayer/equalizerOnOff": {
+      "path": "settings:/mediaPlayer/equalizerOnOff",
+      "type": "value",
+      "title": "Equalizer On/Off",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/mediaPlayer/loudness": {
+      "path": "settings:/mediaPlayer/loudness",
+      "type": "value",
+      "title": "Loudness",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/mediaPlayer/mute": {
+      "path": "settings:/mediaPlayer/mute",
+      "type": "value",
+      "title": "Stummschalten",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/mediaPlayer/playMode": {
+      "path": "settings:/mediaPlayer/playMode",
+      "type": "value",
+      "title": "Play-Modus",
+      "value": {
+        "type": "playerPlayMode",
+        "playerPlayMode": "normal"
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/mediaPlayer/playModes"
+      }
+    },
+    "settings:/system/doNotDisturb": {
+      "path": "settings:/system/doNotDisturb",
+      "type": "value",
+      "title": "Do Not Disturb",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/system/manufacturer": {
+      "path": "settings:/system/manufacturer",
+      "type": "value",
+      "title": "Gerätehersteller",
+      "value": {
+        "type": "string_",
+        "string_": "Lautsprecher Teufel GmbH"
+      }
+    },
+    "settings:/system/maxIdleTime": {
+      "path": "settings:/system/maxIdleTime",
+      "type": "value",
+      "title": "Timer",
+      "value": {
+        "type": "i32_",
+        "i32_": 900
+      }
+    },
+    "settings:/system/memberId": {
+      "path": "settings:/system/memberId",
+      "type": "value",
+      "title": "Member ID",
+      "value": {
+        "type": "string_",
+        "string_": "stream1955cinebarpro-00000000-0000-4000-8000-000000000000"
+      },
+      "modifiable": true
+    },
+    "settings:/system/offTimer": {
+      "path": "settings:/system/offTimer",
+      "type": "value",
+      "title": "Off Timer (if airplane mode is on, device will go to offline instead of standby)",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/system/primaryMacAddress": {
+      "path": "settings:/system/primaryMacAddress",
+      "type": "value",
+      "title": "Primary system MAC address",
+      "value": {
+        "type": "string_",
+        "string_": "02:00:00:00:00:01"
+      },
+      "modifiable": true
+    },
+    "settings:/system/serialNumber": {
+      "path": "settings:/system/serialNumber",
+      "type": "value",
+      "title": "System serial number",
+      "value": {
+        "type": "string_",
+        "string_": "00000000-0000-4000-8000-000000000000"
+      },
+      "modifiable": true
+    },
+    "settings:/system/vendor": {
+      "path": "settings:/system/vendor",
+      "type": "value",
+      "title": "Device Vendor",
+      "value": {
+        "type": "string_",
+        "string_": "Teufel"
+      }
+    },
+    "settings:/teufel/autoMode": {
+      "path": "settings:/teufel/autoMode",
+      "type": "value",
+      "title": "iMX8 Auto Mode",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/auxAutoOnSensitivity": {
+      "path": "settings:/teufel/auxAutoOnSensitivity",
+      "type": "value",
+      "title": "Aux input level gain",
+      "value": {
+        "type": "auxAutoOnSensitivity",
+        "auxAutoOnSensitivity": "off"
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/teufel/autoOnSensitivities"
+      }
+    },
+    "settings:/teufel/balanceCenter": {
+      "path": "settings:/teufel/balanceCenter",
+      "type": "value",
+      "title": "Balance Center",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceFrontLeft": {
+      "path": "settings:/teufel/balanceFrontLeft",
+      "type": "value",
+      "title": "Balance Front Left",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceFrontRight": {
+      "path": "settings:/teufel/balanceFrontRight",
+      "type": "value",
+      "title": "Balance Front Right",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceHeightLeft": {
+      "path": "settings:/teufel/balanceHeightLeft",
+      "type": "value",
+      "title": "Balance Height Left",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceHeightRight": {
+      "path": "settings:/teufel/balanceHeightRight",
+      "type": "value",
+      "title": "Balance Height Right",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceRearLeft": {
+      "path": "settings:/teufel/balanceRearLeft",
+      "type": "value",
+      "title": "Balance Rear Left",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceRearRight": {
+      "path": "settings:/teufel/balanceRearRight",
+      "type": "value",
+      "title": "Balance Rear Right",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceSideLeft": {
+      "path": "settings:/teufel/balanceSideLeft",
+      "type": "value",
+      "title": "Balance Side Left",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceSideRight": {
+      "path": "settings:/teufel/balanceSideRight",
+      "type": "value",
+      "title": "Balance Side Right",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/balanceSubwoofer": {
+      "path": "settings:/teufel/balanceSubwoofer",
+      "type": "value",
+      "title": "Balance Subwoofer",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "-10",
+        "max": "10"
+      },
+      "valueUnit": "dB"
+    },
+    "settings:/teufel/bassManagement": {
+      "path": "settings:/teufel/bassManagement",
+      "type": "value",
+      "title": "Bass management",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/bluetoothAutoOn": {
+      "path": "settings:/teufel/bluetoothAutoOn",
+      "type": "value",
+      "title": "Bluetooth",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/bypassDsp": {
+      "path": "settings:/teufel/bypassDsp",
+      "type": "value",
+      "title": "Stereo Mode",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/deviceInfo/modelName": {
+      "path": "settings:/teufel/deviceInfo/modelName",
+      "type": "value",
+      "title": "Model Name",
+      "value": {
+        "type": "string_",
+        "string_": "Teufel CINEBAR PRO 2"
+      }
+    },
+    "settings:/teufel/dolby/forcePcm": {
+      "path": "settings:/teufel/dolby/forcePcm",
+      "type": "value",
+      "title": "Force PCM through Dolby Decoder",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/dolby/passtrough": {
+      "path": "settings:/teufel/dolby/passtrough",
+      "type": "value",
+      "title": "Passtrough for Dolby",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/dolby/virtualizer": {
+      "path": "settings:/teufel/dolby/virtualizer",
+      "type": "value",
+      "title": "Speaker Virtualizer",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/drc": {
+      "path": "settings:/teufel/drc",
+      "type": "value",
+      "title": "DRC",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/dts/passtrough": {
+      "path": "settings:/teufel/dts/passtrough",
+      "type": "value",
+      "title": "Passtrough for DTS",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/dts/routing": {
+      "path": "settings:/teufel/dts/routing",
+      "type": "value",
+      "title": "DSP routing",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/dts/virtualX": {
+      "path": "settings:/teufel/dts/virtualX",
+      "type": "value",
+      "title": "Virtual:X",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/loadingSourceStateTime": {
+      "path": "settings:/teufel/loadingSourceStateTime",
+      "type": "value",
+      "title": "Time of loading source",
+      "value": {
+        "type": "i32_",
+        "i32_": 1000
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "50",
+        "min": "50",
+        "max": "10000"
+      },
+      "valueUnit": "msec"
+    },
+    "settings:/teufel/lockUserPanel": {
+      "path": "settings:/teufel/lockUserPanel",
+      "type": "value",
+      "title": "Lock user panel",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/notificationsEnabled": {
+      "path": "settings:/teufel/notificationsEnabled",
+      "type": "value",
+      "title": "Notification Sounds",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "settings:/teufel/rearsExtraDelay": {
+      "path": "settings:/teufel/rearsExtraDelay",
+      "type": "value",
+      "title": "Extra delay introduced by rears",
+      "value": {
+        "type": "i32_",
+        "i32_": 5
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "1",
+        "min": "0",
+        "max": "200"
+      },
+      "valueUnit": "ms"
+    },
+    "settings:/teufel/soundmode": {
+      "path": "settings:/teufel/soundmode",
+      "type": "value",
+      "title": "Mode",
+      "value": {
+        "type": "dspSoundMode",
+        "dspSoundMode": "off"
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/teufel/soundmodes"
+      }
+    },
+    "settings:/teufel/speakerDistanceHeight": {
+      "path": "settings:/teufel/speakerDistanceHeight",
+      "type": "value",
+      "title": "Height",
+      "value": {
+        "type": "i32_",
+        "i32_": 200
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "10",
+        "min": "100",
+        "max": "600"
+      },
+      "valueUnit": "cm"
+    },
+    "settings:/teufel/speakerDistanceRearLeft": {
+      "path": "settings:/teufel/speakerDistanceRearLeft",
+      "type": "value",
+      "title": "Rear left",
+      "value": {
+        "type": "i32_",
+        "i32_": 100
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "10",
+        "min": "30",
+        "max": "1200"
+      },
+      "valueUnit": "cm"
+    },
+    "settings:/teufel/speakerDistanceRearRight": {
+      "path": "settings:/teufel/speakerDistanceRearRight",
+      "type": "value",
+      "title": "Rear right",
+      "value": {
+        "type": "i32_",
+        "i32_": 100
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "10",
+        "min": "30",
+        "max": "1200"
+      },
+      "valueUnit": "cm"
+    },
+    "settings:/teufel/speakerDistanceSoundbar": {
+      "path": "settings:/teufel/speakerDistanceSoundbar",
+      "type": "value",
+      "title": "Soundbar",
+      "value": {
+        "type": "i32_",
+        "i32_": 200
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "10",
+        "min": "30",
+        "max": "1200"
+      },
+      "valueUnit": "cm"
+    },
+    "settings:/teufel/speakerDistanceSubwoofer": {
+      "path": "settings:/teufel/speakerDistanceSubwoofer",
+      "type": "value",
+      "title": "Subwoofer",
+      "value": {
+        "type": "i32_",
+        "i32_": 200
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "10",
+        "min": "30",
+        "max": "1200"
+      },
+      "valueUnit": "cm"
+    },
+    "settings:/teufel/speakers/layout": {
+      "path": "settings:/teufel/speakers/layout",
+      "type": "value",
+      "title": "Speaker layout",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/teufel/speakers/layoutValues"
+      }
+    },
+    "settings:/teufel/subwooferPhase": {
+      "path": "settings:/teufel/subwooferPhase",
+      "type": "value",
+      "title": "Sub. Phase",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/teufel/subwooferPhases"
+      }
+    },
+    "settings:/teufel/upmixMode": {
+      "path": "settings:/teufel/upmixMode",
+      "type": "value",
+      "title": "Upmix",
+      "value": {
+        "type": "upmixMode",
+        "upmixMode": "off"
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/teufel/upmixModes"
+      }
+    },
+    "settings:/teufel/wirelessSpeakerState": {
+      "path": "settings:/teufel/wirelessSpeakerState",
+      "type": "value",
+      "title": "State of wireless speakers",
+      "value": {
+        "type": "wirelessSpeakerState",
+        "wirelessSpeakerState": {
+          "subwoofer": true,
+          "right": false,
+          "pairing": false,
+          "failure": false,
+          "left": false
+        }
+      },
+      "modifiable": true
+    },
+    "settings:/timeManager/timeFormat24": {
+      "path": "settings:/timeManager/timeFormat24",
+      "type": "value",
+      "title": "24-Hour Time",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "bool_"
+      }
+    },
+    "settings:/ui/buttonsBrightness": {
+      "path": "settings:/ui/buttonsBrightness",
+      "type": "value",
+      "title": "Buttons Brightness",
+      "value": {
+        "type": "i32_",
+        "i32_": 40
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "10",
+        "min": "0",
+        "max": "100"
+      },
+      "valueUnit": "%"
+    },
+    "settings:/ui/displayBrightness": {
+      "path": "settings:/ui/displayBrightness",
+      "type": "value",
+      "title": "Display Brightness",
+      "value": {
+        "type": "i32_",
+        "i32_": 40
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "10",
+        "min": "0",
+        "max": "100"
+      },
+      "valueUnit": "%"
+    },
+    "settings:/ui/language": {
+      "path": "settings:/ui/language",
+      "type": "value",
+      "title": "Sprache",
+      "value": {
+        "type": "string_",
+        "string_": "de_DE"
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/ui/languages"
+      }
+    },
+    "settings:/ui/playScreenReturnTimer": {
+      "path": "settings:/ui/playScreenReturnTimer",
+      "type": "value",
+      "title": "Return to Play-screen time",
+      "value": {
+        "type": "i32_",
+        "i32_": 10
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/ui/playScreenReturnTimerValues"
+      }
+    },
+    "settings:/version": {
+      "path": "settings:/version",
+      "type": "value",
+      "title": "Version",
+      "value": {
+        "type": "string_",
+        "string_": "1.0.201.0xe75afa2"
+      }
+    },
+    "teufel:/bleConnected": {
+      "path": "teufel:/bleConnected",
+      "type": "value",
+      "value": {
+        "type": "bool_",
+        "bool_": false
+      },
+      "modifiable": true
+    },
+    "teufel:/performFactoryReset": {
+      "path": "teufel:/performFactoryReset",
+      "type": "action",
+      "title": "Perform factory reset"
+    },
+    "teufel:decoder/string": {
+      "path": "teufel:decoder/string",
+      "type": "value",
+      "title": "Current decoder",
+      "value": {
+        "type": "string_",
+        "string_": "Unknown"
+      }
+    },
+    "teufel:numChannels/string": {
+      "path": "teufel:numChannels/string",
+      "type": "value",
+      "title": "Number of channels",
+      "value": {
+        "type": "string_",
+        "string_": "0"
+      }
+    },
+    "teufel:samplingFrequency/string": {
+      "path": "teufel:samplingFrequency/string",
+      "type": "value",
+      "title": "Sampling frequency",
+      "value": {
+        "type": "string_",
+        "string_": "0"
+      }
+    },
+    "teufel:virtualizer": {
+      "path": "teufel:virtualizer",
+      "type": "value",
+      "title": "Dynamore",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "teufel:wifiSignalStrength": {
+      "path": "teufel:wifiSignalStrength",
+      "type": "value",
+      "title": "WiFi Signal Strength",
+      "value": {
+        "type": "i16_",
+        "i16_": 0
+      },
+      "modifiable": true
+    },
+    "tunein:tuneInRequestByGuideId": {
+      "path": "tunein:tuneInRequestByGuideId",
+      "type": "action"
+    },
+    "ui:/settings/audio/eq/0": {
+      "path": "ui:/settings/audio/eq/0",
+      "type": "value",
+      "title": "60 Hz",
+      "value": {
+        "type": "double_",
+        "double_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "0.5",
+        "min": "-6",
+        "max": "6"
+      }
+    },
+    "ui:/settings/audio/eq/1": {
+      "path": "ui:/settings/audio/eq/1",
+      "type": "value",
+      "title": "250 Hz",
+      "value": {
+        "type": "double_",
+        "double_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "0.5",
+        "min": "-6",
+        "max": "6"
+      }
+    },
+    "ui:/settings/audio/eq/2": {
+      "path": "ui:/settings/audio/eq/2",
+      "type": "value",
+      "title": "1000 Hz",
+      "value": {
+        "type": "double_",
+        "double_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "0.5",
+        "min": "-6",
+        "max": "6"
+      }
+    },
+    "ui:/settings/audio/eq/3": {
+      "path": "ui:/settings/audio/eq/3",
+      "type": "value",
+      "title": "3500 Hz",
+      "value": {
+        "type": "double_",
+        "double_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "0.5",
+        "min": "-6",
+        "max": "6"
+      }
+    },
+    "ui:/settings/audio/eq/4": {
+      "path": "ui:/settings/audio/eq/4",
+      "type": "value",
+      "title": "12000 Hz",
+      "value": {
+        "type": "double_",
+        "double_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "slider",
+        "step": "0.5",
+        "min": "-6",
+        "max": "6"
+      }
+    },
+    "ui:/settings/powerManagement/idleOffTime": {
+      "path": "ui:/settings/powerManagement/idleOffTime",
+      "type": "value",
+      "title": "Offline Timeout",
+      "value": {
+        "type": "bool_",
+        "bool_": true
+      },
+      "modifiable": true
+    },
+    "ui:/settings/powerManagement/idlePlayTime": {
+      "path": "ui:/settings/powerManagement/idlePlayTime",
+      "type": "value",
+      "title": "Stop Playback After...",
+      "value": {
+        "type": "i32_",
+        "i32_": 0
+      },
+      "modifiable": true,
+      "edit": {
+        "type": "enum_",
+        "enumPath": "settings:/system/maxIdlePlayTimeValues"
+      }
+    },
+    "ui:/settings/version/ep_version": {
+      "path": "ui:/settings/version/ep_version",
+      "type": "value",
+      "title": "Hdmi",
+      "value": {
+        "type": "string_",
+        "string_": "2.0.41"
+      }
+    },
+    "ui:/settings/version/hostlink_version": {
+      "path": "ui:/settings/version/hostlink_version",
+      "type": "value",
+      "title": "Host",
+      "value": {
+        "type": "string_",
+        "string_": "1.2.0"
+      }
+    }
+  },
+  "getRows": {
+    "ui:": [
+      {
+        "title": "Cinebar Pro",
+        "type": "header"
+      },
+      {
+        "title": "Menu",
+        "type": "container",
+        "path": "teufel:menu",
+        "icon": "skin:iconSettings",
+        "timestamp": 1789481639945,
+        "containerType": "none"
+      },
+      {
+        "title": "Presets",
+        "type": "container",
+        "path": "ui:/presets",
+        "icon": "skin:iconPresets",
+        "timestamp": 1789481638760,
+        "containerType": "none"
+      },
+      {
+        "title": "Zuletzt gespielt",
+        "type": "container",
+        "path": "ui:/playHistory",
+        "icon": "skin:iconRecentlyPlayed",
+        "timestamp": 1789481638760,
+        "containerType": "none"
+      },
+      {
+        "title": "Radio & Podcast",
+        "type": "header"
+      },
+      {
+        "title": "TuneIn",
+        "type": "container",
+        "path": "ui:/tunein",
+        "icon": "skin:iconTuneIn",
+        "timestamp": 1789481638761,
+        "containerType": "none"
+      },
+      {
+        "title": "Music Services",
+        "type": "header"
+      },
+      {
+        "title": "Spotify",
+        "type": "container",
+        "path": "ui:/spotify",
+        "icon": "skin:iconSpotify",
+        "timestamp": 1789481638762,
+        "containerType": "none"
+      },
+      {
+        "title": "Media Sources",
+        "type": "header"
+      },
+      {
+        "title": "Google Cast",
+        "type": "container",
+        "path": "ui:/googlecastlite",
+        "icon": "skin:iconGooglecast",
+        "timestamp": 1789481638763,
+        "containerType": "none"
+      },
+      {
+        "title": "AirPlay 2",
+        "type": "container",
+        "path": "ui:/airplay",
+        "icon": "skin:iconAirPlay",
+        "timestamp": 1789481638763,
+        "containerType": "none"
+      },
+      {
+        "title": "HDMI-eARC",
+        "type": "audio",
+        "mediaData": {
+          "metaData": {
+            "live": true,
+            "playLogicPath": "imx8af:playlogic",
+            "contentStateChangePath": "",
+            "serviceID": "HDMI"
+          },
+          "resources": [
+            {
+              "uri": "HDMI:3"
+            }
+          ]
+        },
+        "doNotTrack": true,
+        "icon": "skin:iconHdmi",
+        "audioType": "audioBroadcast"
+      },
+      {
+        "title": "HDMI-1",
+        "type": "audio",
+        "mediaData": {
+          "metaData": {
+            "live": true,
+            "playLogicPath": "imx8af:playlogic",
+            "contentStateChangePath": "",
+            "serviceID": "HDMI"
+          },
+          "resources": [
+            {
+              "uri": "HDMI:0"
+            }
+          ]
+        },
+        "doNotTrack": true,
+        "icon": "skin:iconHdmi",
+        "audioType": "audioBroadcast"
+      },
+      {
+        "title": "HDMI-2",
+        "type": "audio",
+        "mediaData": {
+          "metaData": {
+            "live": true,
+            "playLogicPath": "imx8af:playlogic",
+            "contentStateChangePath": "",
+            "serviceID": "HDMI"
+          },
+          "resources": [
+            {
+              "uri": "HDMI:1"
+            }
+          ]
+        },
+        "doNotTrack": true,
+        "icon": "skin:iconHdmi",
+        "audioType": "audioBroadcast"
+      },
+      {
+        "title": "Line-in",
+        "type": "audio",
+        "mediaData": {
+          "metaData": {
+            "live": true,
+            "playLogicPath": "imx8af:playlogic",
+            "contentStateChangePath": "hostlink:auxSignalPresence",
+            "serviceID": "AUX"
+          },
+          "resources": [
+            {
+              "uri": "AUX"
+            }
+          ]
+        },
+        "doNotTrack": true,
+        "icon": "skin:iconAUX",
+        "audioType": "audioBroadcast"
+      },
+      {
+        "title": "S/PDIF",
+        "type": "audio",
+        "mediaData": {
+          "metaData": {
+            "live": true,
+            "playLogicPath": "imx8af:playlogic",
+            "contentStateChangePath": "",
+            "serviceID": "SPDIF"
+          },
+          "resources": [
+            {
+              "uri": "SPDIF"
+            }
+          ]
+        },
+        "doNotTrack": true,
+        "icon": "skin:iconOptics",
+        "audioType": "audioBroadcast"
+      },
+      {
+        "title": "Bluetooth",
+        "type": "container",
+        "path": "ui:/bluetooth",
+        "icon": "skin:iconBluetooth",
+        "timestamp": 1789481638764,
+        "containerType": "none"
+      },
+      {
+        "type": "header"
+      },
+      {
+        "title": "Control",
+        "type": "container",
+        "path": "ui:/deviceControl",
+        "timestamp": 1789481638908,
+        "containerType": "none"
+      },
+      {
+        "title": "Einstellungen",
+        "type": "container",
+        "path": "ui:/settings",
+        "icon": "skin:iconSettings",
+        "timestamp": 1789481638910,
+        "containerType": "none"
+      }
+    ],
+    "settings:/bluetooth/connectableModes": [
+      {
+        "title": "Manual connectable handling",
+        "type": "value",
+        "path": "settings:/bluetooth/connectableModes/00-manual",
+        "value": {
+          "type": "bluetoothConnectableMode",
+          "bluetoothConnectableMode": "manual"
+        },
+        "defaultValue": {
+          "type": "bluetoothConnectableMode",
+          "bluetoothConnectableMode": "manual"
+        }
+      },
+      {
+        "title": "Single BR/EDR connection allowed",
+        "type": "value",
+        "path": "settings:/bluetooth/connectableModes/01-single",
+        "value": {
+          "type": "bluetoothConnectableMode",
+          "bluetoothConnectableMode": "single"
+        },
+        "defaultValue": {
+          "type": "bluetoothConnectableMode",
+          "bluetoothConnectableMode": "single"
+        }
+      },
+      {
+        "title": "Multiple BR/EDR connections allowed",
+        "type": "value",
+        "path": "settings:/bluetooth/connectableModes/02-multi",
+        "value": {
+          "type": "bluetoothConnectableMode",
+          "bluetoothConnectableMode": "multi"
+        },
+        "defaultValue": {
+          "type": "bluetoothConnectableMode",
+          "bluetoothConnectableMode": "multi"
+        }
+      }
+    ],
+    "settings:/mediaPlayer/playModes": [
+      {
+        "title": "Normal",
+        "type": "value",
+        "path": "settings:/mediaPlayer/playModes/01-normal",
+        "value": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "normal"
+        },
+        "defaultValue": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "normal"
+        }
+      },
+      {
+        "title": "Shuffle",
+        "type": "value",
+        "path": "settings:/mediaPlayer/playModes/02-shuffle",
+        "value": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "shuffle"
+        },
+        "defaultValue": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "shuffle"
+        }
+      },
+      {
+        "title": "Repeat One",
+        "type": "value",
+        "path": "settings:/mediaPlayer/playModes/03-repeatOne",
+        "value": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "repeatOne"
+        },
+        "defaultValue": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "repeatOne"
+        }
+      },
+      {
+        "title": "Repeat One + Shuffle",
+        "type": "value",
+        "path": "settings:/mediaPlayer/playModes/04-shuffleRepeatOne",
+        "value": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "shuffleRepeatOne"
+        },
+        "defaultValue": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "shuffleRepeatOne"
+        }
+      },
+      {
+        "title": "Repeat All",
+        "type": "value",
+        "path": "settings:/mediaPlayer/playModes/05-repeatAll",
+        "value": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "repeatAll"
+        },
+        "defaultValue": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "repeatAll"
+        }
+      },
+      {
+        "title": "Repeat All + Shuffle",
+        "type": "value",
+        "path": "settings:/mediaPlayer/playModes/06-shuffleRepeatAll",
+        "value": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "shuffleRepeatAll"
+        },
+        "defaultValue": {
+          "type": "playerPlayMode",
+          "playerPlayMode": "shuffleRepeatAll"
+        }
+      }
+    ],
+    "settings:/teufel/autoOnSensitivities": [
+      {
+        "title": "Off",
+        "type": "value",
+        "path": "settings:/teufel/autoOnSensitivities/01-off",
+        "value": {
+          "type": "auxAutoOnSensitivity",
+          "auxAutoOnSensitivity": "off"
+        },
+        "defaultValue": {
+          "type": "auxAutoOnSensitivity",
+          "auxAutoOnSensitivity": "off"
+        }
+      },
+      {
+        "title": "Low",
+        "type": "value",
+        "path": "settings:/teufel/autoOnSensitivities/02-low",
+        "value": {
+          "type": "auxAutoOnSensitivity",
+          "auxAutoOnSensitivity": "low"
+        },
+        "defaultValue": {
+          "type": "auxAutoOnSensitivity",
+          "auxAutoOnSensitivity": "low"
+        },
+        "description": "Low voltage needed, e.g. Laptops, PCs, CD players"
+      },
+      {
+        "title": "Medium",
+        "type": "value",
+        "path": "settings:/teufel/autoOnSensitivities/03-medium",
+        "value": {
+          "type": "auxAutoOnSensitivity",
+          "auxAutoOnSensitivity": "medium"
+        },
+        "defaultValue": {
+          "type": "auxAutoOnSensitivity",
+          "auxAutoOnSensitivity": "medium"
+        },
+        "description": "Medium voltage needed, e.g. Smartphones, Tablets"
+      },
+      {
+        "title": "High",
+        "type": "value",
+        "path": "settings:/teufel/autoOnSensitivities/04-high",
+        "value": {
+          "type": "auxAutoOnSensitivity",
+          "auxAutoOnSensitivity": "high"
+        },
+        "defaultValue": {
+          "type": "auxAutoOnSensitivity",
+          "auxAutoOnSensitivity": "high"
+        },
+        "description": "High voltage needed, e.g. Record players"
+      }
+    ],
+    "settings:/teufel/soundmodes": [
+      {
+        "title": "Off",
+        "type": "value",
+        "path": "settings:/teufel/soundmodes/01-off",
+        "value": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "off"
+        },
+        "defaultValue": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "off"
+        }
+      },
+      {
+        "title": "Voice+",
+        "type": "value",
+        "path": "settings:/teufel/soundmodes/02-voiceplus",
+        "value": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "voiceplus"
+        },
+        "defaultValue": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "voiceplus"
+        },
+        "description": "Enhanced Voice Intelligibility"
+      },
+      {
+        "title": "Night",
+        "type": "value",
+        "path": "settings:/teufel/soundmodes/03-night",
+        "value": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "night"
+        },
+        "defaultValue": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "night"
+        }
+      },
+      {
+        "title": "Music",
+        "type": "value",
+        "path": "settings:/teufel/soundmodes/04-music",
+        "value": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "music"
+        },
+        "defaultValue": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "music"
+        }
+      },
+      {
+        "title": "Game",
+        "type": "value",
+        "path": "settings:/teufel/soundmodes/05-game",
+        "value": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "game"
+        },
+        "defaultValue": {
+          "type": "dspSoundMode",
+          "dspSoundMode": "game"
+        }
+      }
+    ],
+    "settings:/teufel/speakers/layoutValues": [
+      {
+        "title": "5.1.2",
+        "type": "value",
+        "path": "settings:/teufel/speakers/layoutValues/01-five_one_two",
+        "value": {
+          "type": "i32_",
+          "i32_": 0
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 0
+        }
+      },
+      {
+        "title": "7.1.2",
+        "type": "value",
+        "path": "settings:/teufel/speakers/layoutValues/02-seven_one_two",
+        "value": {
+          "type": "i32_",
+          "i32_": 1
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 1
+        }
+      }
+    ],
+    "settings:/teufel/subwooferPhases": [
+      {
+        "title": "0°",
+        "type": "value",
+        "path": "settings:/teufel/subwooferPhases/01-0degrees",
+        "value": {
+          "type": "bool_",
+          "bool_": "false"
+        },
+        "defaultValue": {
+          "type": "bool_",
+          "bool_": "false"
+        }
+      },
+      {
+        "title": "180°",
+        "type": "value",
+        "path": "settings:/teufel/subwooferPhases/02-180degrees",
+        "value": {
+          "type": "bool_",
+          "bool_": "true"
+        },
+        "defaultValue": {
+          "type": "bool_",
+          "bool_": "true"
+        }
+      }
+    ],
+    "settings:/teufel/upmixModes": [
+      {
+        "title": "3D Sound",
+        "type": "value",
+        "path": "settings:/teufel/upmixModes/01-upmix3d",
+        "value": {
+          "type": "upmixMode",
+          "upmixMode": "upmix3d"
+        },
+        "defaultValue": {
+          "type": "upmixMode",
+          "upmixMode": "upmix3d"
+        }
+      },
+      {
+        "title": "Multi-Channel Stereo",
+        "type": "value",
+        "path": "settings:/teufel/upmixModes/02-allStereo",
+        "value": {
+          "type": "upmixMode",
+          "upmixMode": "allStereo"
+        },
+        "defaultValue": {
+          "type": "upmixMode",
+          "upmixMode": "allStereo"
+        },
+        "description": "Stereo also for rear and height speakers"
+      },
+      {
+        "title": "Off",
+        "type": "value",
+        "path": "settings:/teufel/upmixModes/03-off",
+        "value": {
+          "type": "upmixMode",
+          "upmixMode": "off"
+        },
+        "defaultValue": {
+          "type": "upmixMode",
+          "upmixMode": "off"
+        }
+      }
+    ],
+    "settings:/ui/languages": [
+      {
+        "title": "English",
+        "type": "value",
+        "path": "settings:/ui/languages/01-en_US",
+        "value": {
+          "type": "string_",
+          "string_": "en_US"
+        },
+        "defaultValue": {
+          "type": "string_",
+          "string_": "en_US"
+        }
+      },
+      {
+        "title": "Deutsch",
+        "type": "value",
+        "path": "settings:/ui/languages/02-de_DE",
+        "value": {
+          "type": "string_",
+          "string_": "de_DE"
+        },
+        "defaultValue": {
+          "type": "string_",
+          "string_": "de_DE"
+        }
+      },
+      {
+        "title": "Nederlands",
+        "type": "value",
+        "path": "settings:/ui/languages/03-nl_NL",
+        "value": {
+          "type": "string_",
+          "string_": "nl_NL"
+        },
+        "defaultValue": {
+          "type": "string_",
+          "string_": "nl_NL"
+        }
+      },
+      {
+        "title": "Italiano",
+        "type": "value",
+        "path": "settings:/ui/languages/04-it_IT",
+        "value": {
+          "type": "string_",
+          "string_": "it_IT"
+        },
+        "defaultValue": {
+          "type": "string_",
+          "string_": "it_IT"
+        }
+      },
+      {
+        "title": "Español",
+        "type": "value",
+        "path": "settings:/ui/languages/05-es_ES",
+        "value": {
+          "type": "string_",
+          "string_": "es_ES"
+        },
+        "defaultValue": {
+          "type": "string_",
+          "string_": "es_ES"
+        }
+      },
+      {
+        "title": "Français",
+        "type": "value",
+        "path": "settings:/ui/languages/06-fr_FR",
+        "value": {
+          "type": "string_",
+          "string_": "fr_FR"
+        },
+        "defaultValue": {
+          "type": "string_",
+          "string_": "fr_FR"
+        }
+      },
+      {
+        "title": "Polski",
+        "type": "value",
+        "path": "settings:/ui/languages/07-pl_PL",
+        "value": {
+          "type": "string_",
+          "string_": "pl_PL"
+        },
+        "defaultValue": {
+          "type": "string_",
+          "string_": "pl_PL"
+        }
+      }
+    ],
+    "settings:/ui/playScreenReturnTimerValues": [
+      {
+        "title": "Turn off",
+        "type": "value",
+        "path": "settings:/ui/playScreenReturnTimerValues/01-off",
+        "value": {
+          "type": "i32_",
+          "i32_": 0
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 0
+        }
+      },
+      {
+        "title": "10 seconds",
+        "type": "value",
+        "path": "settings:/ui/playScreenReturnTimerValues/02-10s",
+        "value": {
+          "type": "i32_",
+          "i32_": 10
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 10
+        }
+      },
+      {
+        "title": "30 seconds",
+        "type": "value",
+        "path": "settings:/ui/playScreenReturnTimerValues/03-30s",
+        "value": {
+          "type": "i32_",
+          "i32_": 30
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 30
+        }
+      },
+      {
+        "title": "60 seconds",
+        "type": "value",
+        "path": "settings:/ui/playScreenReturnTimerValues/04-60s",
+        "value": {
+          "type": "i32_",
+          "i32_": 60
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 60
+        }
+      }
+    ],
+    "settings:/system/maxIdlePlayTimeValues": [
+      {
+        "title": "Aus",
+        "type": "value",
+        "path": "settings:/system/maxIdlePlayTimeValues/01-off",
+        "value": {
+          "type": "i32_",
+          "i32_": 0
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 0
+        }
+      },
+      {
+        "title": "4 hours",
+        "type": "value",
+        "path": "settings:/system/maxIdlePlayTimeValues/02-4hours",
+        "value": {
+          "type": "i32_",
+          "i32_": 14400
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 14400
+        }
+      },
+      {
+        "title": "8 Stunden",
+        "type": "value",
+        "path": "settings:/system/maxIdlePlayTimeValues/03-8hours",
+        "value": {
+          "type": "i32_",
+          "i32_": 28800
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 28800
+        }
+      },
+      {
+        "title": "12 hours",
+        "type": "value",
+        "path": "settings:/system/maxIdlePlayTimeValues/04-12hours",
+        "value": {
+          "type": "i32_",
+          "i32_": 43200
+        },
+        "defaultValue": {
+          "type": "i32_",
+          "i32_": 43200
+        }
+      }
+    ],
+    "presets:": [
+      {
+        "title": "Empty 1",
+        "type": "text",
+        "path": "presets:0"
+      },
+      {
+        "title": "Empty 2",
+        "type": "text",
+        "path": "presets:1"
+      },
+      {
+        "title": "Empty 3",
+        "type": "text",
+        "path": "presets:2"
+      },
+      {
+        "title": "Empty 4",
+        "type": "text",
+        "path": "presets:3"
+      },
+      {
+        "title": "Empty 5",
+        "type": "text",
+        "path": "presets:4"
+      },
+      {
+        "title": "Empty 6",
+        "type": "text",
+        "path": "presets:5"
+      }
+    ]
+  }
+}
