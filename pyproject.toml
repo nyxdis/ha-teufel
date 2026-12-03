@@ -9,7 +9,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "aiostreamsdk",
+    "aiostreamsdk==0.1.0",  # keep in step with manifest.json
     "pytest-homeassistant-custom-component==0.13.375",
     "ruff>=0.14",
     "mypy>=1.19",
@@ -19,10 +19,6 @@ dev = [
 
 [tool.uv]
 package = false
-
-# Until aiostreamsdk 0.1.0 is on PyPI.
-[tool.uv.sources]
-aiostreamsdk = { git = "https://github.com/nyxdis/aiostreamsdk", branch = "main" }
 
 [tool.ruff]
 target-version = "py314"

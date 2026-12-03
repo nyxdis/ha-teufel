@@ -231,10 +231,14 @@ wheels = [
 
 [[package]]
 name = "aiostreamsdk"
-version = "0.0.1.dev3+ged1335fcb"
-source = { git = "https://github.com/nyxdis/aiostreamsdk?branch=main#ed1335fcb988cde231e07a1856b9d1710f41574c" }
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3d/8b/513193322d6f012805c21f10cf2240401a3e1b831e843c0ff1654cd82569/aiostreamsdk-0.1.0.tar.gz", hash = "sha256:0f30db80d170d1f4f426892679b5da1ec0dc3f59bfc6f1bec1e610e586e771e9", size = 138986, upload-time = "2026-12-03T10:00:28.922Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/e7/5759686184de30e39a729db69e10e7dae2c52934a31479c14e7b5fab8598/aiostreamsdk-0.1.0-py3-none-any.whl", hash = "sha256:bb9ca870088216fa89ef81fccff3f115b05e29c24998d4d4071464a06b4e32ad", size = 10215, upload-time = "2026-12-03T10:00:27.771Z" },
 ]
 
 [[package]]
@@ -1286,7 +1290,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aiostreamsdk", git = "https://github.com/nyxdis/aiostreamsdk?branch=main" },
+    { name = "aiostreamsdk", specifier = "==0.1.0" },
     { name = "bandit", specifier = ">=1.9" },
     { name = "mypy", specifier = ">=1.19" },
     { name = "pip-audit", specifier = ">=2.9" },
