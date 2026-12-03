@@ -205,7 +205,14 @@ def has_entity(
 async def push_events(
     hass: HomeAssistant, client: FakeTeufelClient, *events: dict[str, Any]
 ) -> None:
-    """Deliver events through the fake queue and let the listener apply them."""
+    """Deliver events through the fake queue and let the listener apply them.
+
+    Like the real device, the stored values change too, so a poll that runs
+    afterwards reads the same state.
+    """
+    for event in events:
+        if event.get("itemType") == "update" and event["path"] in client.data:
+            client.data[event["path"]]["value"] = event.get("itemValue")
     client.events.put_nowait(list(events))
     for _ in range(20):
         await asyncio.sleep(0)

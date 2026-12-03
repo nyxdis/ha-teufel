@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
 from typing import Any
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.media_player import (
     ATTR_INPUT_SOURCE,
     ATTR_INPUT_SOURCE_LIST,
@@ -11,6 +13,9 @@ from homeassistant.components.media_player import (
     ATTR_MEDIA_ARTIST,
     ATTR_MEDIA_CONTENT_ID,
     ATTR_MEDIA_CONTENT_TYPE,
+    ATTR_MEDIA_DURATION,
+    ATTR_MEDIA_POSITION,
+    ATTR_MEDIA_POSITION_UPDATED_AT,
     ATTR_MEDIA_TITLE,
     ATTR_MEDIA_VOLUME_LEVEL,
     ATTR_MEDIA_VOLUME_MUTED,
@@ -42,6 +47,7 @@ from .conftest import (
 )
 
 POWER = "powermanager:target"
+PLAY_TIME = "player:player/data/playTime"
 PLAYER = "player:player/data"
 CONTROL = "player:player/control"
 
@@ -64,9 +70,14 @@ def hdmi_player(state: str = "playing") -> dict[str, Any]:
 
 
 def stream_player(
-    state: str = "playing", service: str = "spotify", icon: str = "https://x/a.jpg"
+    state: str = "playing",
+    service: str = "spotify",
+    icon: str = "https://x/a.jpg",
+    duration: int | None = None,
 ) -> dict[str, Any]:
+    status = {"status": {"duration": duration}} if duration is not None else {}
     return {
+        **status,
         "state": state,
         "mediaRoles": {
             "title": "Song",
@@ -337,3 +348,129 @@ async def test_motiv_without_player_data(
     assert state.state == STATE_ON
     assert state.attributes[ATTR_INPUT_SOURCE_LIST] == ["Line in (AUX)", "SPDIF in"]
     assert ATTR_SOUND_MODE_LIST not in state.attributes
+
+
+def play_time(ms: int) -> dict[str, Any]:
+    return update_event(PLAY_TIME, {"type": "i64_", "i64_": ms})
+
+
+@pytest.fixture
+async def streaming(
+    hass: HomeAssistant, cinebar_client: FakeTeufelClient
+) -> AsyncGenerator[str]:
+    """A Cinebar whose firmware reports the play position, playing a stream."""
+    from .conftest import make_entry, setup_device
+
+    cinebar_client.data[PLAY_TIME] = {
+        "path": PLAY_TIME,
+        "type": "value",
+        "value": {"type": "i64_", "i64_": -1},
+    }
+    entry = await setup_device(hass, cinebar_client, make_entry())
+    await push_events(
+        hass,
+        cinebar_client,
+        update_event(POWER, power("online")),
+        play_time(10_000),
+        update_event(PLAYER, stream_player(duration=236_781)),
+    )
+    yield entity_id(hass, MP_DOMAIN, "media_player")
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_stream_reports_position_and_duration(
+    hass: HomeAssistant, streaming: str
+) -> None:
+    attributes = hass.states.get(streaming).attributes
+    assert attributes[ATTR_MEDIA_DURATION] == 237
+    assert attributes[ATTR_MEDIA_POSITION] == 10
+    assert attributes[ATTR_MEDIA_POSITION_UPDATED_AT] is not None
+
+
+async def test_steady_position_ticks_do_not_write_state(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    streaming: str,
+    cinebar_client: FakeTeufelClient,
+) -> None:
+    before = hass.states.get(streaming)
+    for second in range(1, 4):
+        freezer.tick(1)
+        # Real ticks drift by some tens of milliseconds.
+        await push_events(hass, cinebar_client, play_time(10_000 + second * 1000 + 40))
+    after = hass.states.get(streaming)
+    assert after.last_updated == before.last_updated
+    assert after.attributes[ATTR_MEDIA_POSITION] == 10
+
+
+async def test_seek_updates_position(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    streaming: str,
+    cinebar_client: FakeTeufelClient,
+) -> None:
+    freezer.tick(1)
+    await push_events(hass, cinebar_client, play_time(95_000))
+    assert hass.states.get(streaming).attributes[ATTR_MEDIA_POSITION] == 95
+
+
+async def test_unknown_position_hides_position(
+    hass: HomeAssistant, streaming: str, cinebar_client: FakeTeufelClient
+) -> None:
+    await push_events(hass, cinebar_client, play_time(-1))
+    attributes = hass.states.get(streaming).attributes
+    assert ATTR_MEDIA_POSITION not in attributes
+    assert ATTR_MEDIA_DURATION in attributes
+
+
+async def test_pause_reports_current_position(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    streaming: str,
+    cinebar_client: FakeTeufelClient,
+) -> None:
+    freezer.tick(1)
+    await push_events(hass, cinebar_client, play_time(11_000))
+    await push_events(
+        hass,
+        cinebar_client,
+        update_event(PLAYER, stream_player("paused", duration=236_781)),
+    )
+    state = hass.states.get(streaming)
+    assert state.state == STATE_PAUSED
+    assert state.attributes[ATTR_MEDIA_POSITION] == 11
+
+    # While paused the position does not move, so a stale tick is no seek.
+    freezer.tick(5)
+    await push_events(hass, cinebar_client, play_time(11_000))
+    assert hass.states.get(streaming).attributes[ATTR_MEDIA_POSITION] == 11
+
+
+async def test_poll_refreshes_position(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    streaming: str,
+    cinebar_client: FakeTeufelClient,
+) -> None:
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    from custom_components.teufel.const import SCAN_INTERVAL
+
+    cinebar_client.set_native(PLAY_TIME, {"type": "i64_", "i64_": 120_000})
+    cinebar_client.set_native(PLAYER, stream_player(duration=236_781))
+    freezer.tick(SCAN_INTERVAL)
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert hass.states.get(streaming).attributes[ATTR_MEDIA_POSITION] == 120
+
+
+async def test_hdmi_has_no_position(
+    hass: HomeAssistant, streaming: str, cinebar_client: FakeTeufelClient
+) -> None:
+    await push_events(
+        hass, cinebar_client, play_time(657_077), update_event(PLAYER, hdmi_player())
+    )
+    attributes = hass.states.get(streaming).attributes
+    assert ATTR_MEDIA_POSITION not in attributes
+    assert ATTR_MEDIA_DURATION not in attributes

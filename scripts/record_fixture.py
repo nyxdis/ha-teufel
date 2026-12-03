@@ -29,6 +29,7 @@ from aiostreamsdk import (  # noqa: E402
 from custom_components.teufel.const import (  # noqa: E402
     PATH_DEVICE_NAME,
     PATH_INPUTS,
+    PATH_PLAY_TIME,
     PATH_PRESETS,
 )
 from custom_components.teufel.descriptions import (  # noqa: E402
@@ -72,7 +73,7 @@ async def record(host: str) -> dict[str, Any]:
     async with aiohttp.ClientSession() as session:
         client = StreamSDKClient(host, session)
         get_data: dict[str, Any] = {}
-        for path in sorted(VALUE_PATHS | ACTION_PATHS):
+        for path in sorted(VALUE_PATHS | ACTION_PATHS | {PATH_PLAY_TIME}):
             try:
                 node = await client.get_node(path)
             except StreamSDKApiError:

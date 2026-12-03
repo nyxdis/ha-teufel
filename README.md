@@ -18,7 +18,7 @@ and are used here only to show which devices the integration works with.
 
 - **Media player**: on/off (network standby), volume, mute, input selection
   (HDMI, optical, line-in, …), stored presets, sound mode, play/pause/skip,
-  now-playing information for streams, and TuneIn stations via
+  now-playing information with track position for streams, and TuneIn stations via
   `media_player.play_media`.
 - **Settings as entities**: every setting the device exposes and allows to be
   changed becomes a switch, number, select or text entity (bass, treble, lip

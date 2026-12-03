@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from aiostreamsdk import wrap
@@ -244,6 +245,32 @@ class TeufelMediaPlayer(TeufelEntity, MediaPlayerEntity):
         """Track album."""
         album = _meta(self._track).get("album") if self.media_title else None
         return str(album) if album else None
+
+    @property
+    def media_duration(self) -> int | None:
+        """Track length in seconds, for streams that report it."""
+        status = self._player.get("status")
+        duration = status.get("duration") if isinstance(status, dict) else None
+        if not self.media_title or not isinstance(duration, int | float):
+            return None
+        return round(duration / 1000) if duration > 0 else None
+
+    @property
+    def media_position(self) -> int | None:
+        """Play position in seconds when the track length is known."""
+        position = self.coordinator.data.position
+        duration = self.media_duration
+        if position is None or duration is None:
+            return None
+        return min(round(position.ms / 1000), duration)
+
+    @property
+    def media_position_updated_at(self) -> datetime | None:
+        """When the position was read; Home Assistant extrapolates from it."""
+        position = self.coordinator.data.position
+        if position is None or self.media_position is None:
+            return None
+        return position.at
 
     @property
     def media_image_url(self) -> str | None:

@@ -20,6 +20,10 @@ PATH_GO_STANDBY: Final = "powermanager:goNetworkStandby"
 PATH_VOLUME: Final = "player:volume"
 PATH_MUTE: Final = "settings:/mediaPlayer/mute"
 PATH_PLAYER_DATA: Final = "player:player/data"
+# Ticks every second while anything plays; handled apart from the other nodes.
+PATH_PLAY_TIME: Final = "player:player/data/playTime"
+# A play position further off than this from the expected one is a seek.
+POSITION_TOLERANCE_MS: Final = 2000
 PATH_SOUND_MODE: Final = "settings:/teufel/soundmode"
 PATH_INPUTS: Final = "ui:"
 PATH_PRESETS: Final = "presets:"

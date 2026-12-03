@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -14,6 +15,7 @@ from aiostreamsdk import (
     StreamSDKClient,
     StreamSDKConnectionError,
     StreamSDKError,
+    unwrap,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -23,6 +25,7 @@ from homeassistant.helpers.device_registry import (
     format_mac,
 )
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .const import (
     DOMAIN,
@@ -35,9 +38,12 @@ from .const import (
     PATH_MAC,
     PATH_MANUFACTURER,
     PATH_MODEL,
+    PATH_PLAY_TIME,
+    PATH_PLAYER_DATA,
     PATH_PRESETS,
     PATH_SERIAL,
     PATH_VERSION,
+    POSITION_TOLERANCE_MS,
     SCAN_INTERVAL,
 )
 from .descriptions import ACTION_PATHS, VALUE_PATHS
@@ -57,6 +63,14 @@ class EnumOption:
 
 
 @dataclass(frozen=True, slots=True)
+class PlayPosition:
+    """Play position in milliseconds and when it was read."""
+
+    ms: int
+    at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class TeufelData:
     """Snapshot of everything the entities need."""
 
@@ -65,6 +79,7 @@ class TeufelData:
     inputs: list[dict[str, Any]] = field(default_factory=list)
     presets: list[dict[str, Any]] = field(default_factory=list)
     actions: frozenset[str] = frozenset()
+    position: PlayPosition | None = None
 
     def node(self, path: str) -> Node | None:
         """Return a node if the device has it."""
@@ -107,6 +122,8 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
         self._presets: list[dict[str, Any]] = []
         self._actions: frozenset[str] = frozenset()
         self._prefetched: dict[str, Node] | None = None
+        self._has_play_time = False
+        self._latest_position: PlayPosition | None = None
 
     @property
     def device_id(self) -> str:
@@ -140,6 +157,7 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
         self._presets = await self._fetch_presets()
         self._enums = enums
         self._prefetched = {p: nodes[p] for p in self._value_paths}
+        await self._read_position()
 
     async def _fetch_enum(self, path: str) -> list[EnumOption]:
         try:
@@ -151,6 +169,16 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
             for row in rows
             if row.get("title") and "value" in row
         ]
+
+    async def _read_position(self) -> None:
+        """Read the play position once (setup and polls)."""
+        try:
+            value = await self.client.get_value(PATH_PLAY_TIME)
+        except StreamSDKApiError:
+            self._has_play_time = False
+            return
+        self._has_play_time = True
+        self._latest_position = _position(unwrap(value))
 
     async def _fetch_presets(self) -> list[dict[str, Any]]:
         """Stored presets; empty slots have no media data and are left out."""
@@ -174,6 +202,8 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
                     self._value_paths, max_parallel=MAX_PARALLEL_REQUESTS
                 )
                 self._presets = await self._fetch_presets()
+                if self._has_play_time:
+                    await self._read_position()
             except StreamSDKConnectionError as err:
                 raise UpdateFailed(f"Cannot reach {self.client.host}: {err}") from err
         return TeufelData(
@@ -182,14 +212,16 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
             inputs=self._inputs,
             presets=self._presets,
             actions=self._actions,
+            position=self._latest_position,
         )
 
     @callback
     def start_event_listener(self) -> None:
         """Follow changes pushed by the device for as long as the entry is loaded."""
+        paths = [*self._value_paths, *([PATH_PLAY_TIME] if self._has_play_time else [])]
         listener = EventListener(
             self.client,
-            self._value_paths,
+            paths,
             self.apply_events,
             on_connection_change=self._set_events_connected,
             poll_timeout=EVENT_POLL_TIMEOUT,
@@ -217,7 +249,14 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
             return
         nodes = dict(self.data.nodes)
         changed = False
+        position = self.data.position
         for event in events:
+            if event.path == PATH_PLAY_TIME:
+                if event.item_type == "update" and event.has_value:
+                    self._latest_position = _position(event.native)
+                    if self._is_jump(self._latest_position):
+                        position, changed = self._latest_position, True
+                continue
             if (
                 event.path not in nodes
                 or event.item_type != "update"
@@ -226,8 +265,29 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
                 continue
             nodes[event.path] = nodes[event.path].with_value(event.value)
             changed = True
+            if event.path == PATH_PLAYER_DATA:
+                # Play, pause and track changes: report the position as it is.
+                position = self._latest_position
         if changed:
-            self.async_set_updated_data(replace(self.data, nodes=nodes))
+            self.async_set_updated_data(
+                replace(self.data, nodes=nodes, position=position)
+            )
+
+    def _is_jump(self, actual: PlayPosition | None) -> bool:
+        """Whether a position update differs from what Home Assistant assumes.
+
+        The position ticks every second; Home Assistant extrapolates it from
+        the last reported value while playing, so only seeks, track changes
+        and an unknown position need a state update.
+        """
+        reported = self.data.position
+        if actual is None or reported is None:
+            return (actual is None) != (reported is None)
+        expected = reported.ms
+        player = self.data.native(PATH_PLAYER_DATA)
+        if isinstance(player, dict) and player.get("state") == "playing":
+            expected += int((actual.at - reported.at).total_seconds() * 1000)
+        return abs(actual.ms - expected) > POSITION_TOLERANCE_MS
 
     async def async_set_value(self, path: str, value: dict[str, Any]) -> None:
         """Write a typed value and show it right away."""
@@ -264,3 +324,10 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
             serial_number=text(PATH_SERIAL),
             configuration_url=f"http://{self.client.host}/",
         )
+
+
+def _position(value: Any) -> PlayPosition | None:
+    """A play position from the device's value (-1 means unknown)."""
+    if isinstance(value, bool) or not isinstance(value, int | float) or value < 0:
+        return None
+    return PlayPosition(ms=int(value), at=dt_util.utcnow())
