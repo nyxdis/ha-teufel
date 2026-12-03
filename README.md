@@ -78,6 +78,13 @@ it with *Reconfigure*.
   user activity, so turning a switch, changing the volume or pressing a button
   takes the device out of standby. Reading state does not. The integration
   never writes on its own.
+- **Switched-off devices** (e.g. a Motiv Home running on battery): the
+  integration remembers what each device has, so it sets up even when the
+  device is off while Home Assistant starts. The media player then shows
+  *off*, other entities are unavailable, and everything comes back once the
+  device answers again. Switch it on at the device: it cannot be woken over
+  the network. A device has to be reachable once, when it is first added or
+  for the first time after updating to 0.4.0.
 - **No automatic firmware checks.** The device looks for updates by itself;
   the integration only reports what it found. The *Check for firmware update*
   button triggers a check on demand (and wakes the device).
