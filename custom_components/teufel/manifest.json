@@ -20,7 +20,7 @@
     "aiostreamsdk==0.1.0",
     "aiotssdk==0.1.0"
   ],
-  "version": "0.3.0",
+  "version": "0.3.1",
   "zeroconf": [
     {
       "type": "_sues800device._tcp.local.",
