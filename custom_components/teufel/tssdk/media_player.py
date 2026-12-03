@@ -343,7 +343,9 @@ class TssdkMediaPlayer(TssdkEntity, MediaPlayerEntity):
         if media_id.startswith("tunein:"):
             media_type, media_id = MEDIA_TYPE_TUNEIN, media_id.removeprefix("tunein:")
         if media_type == MEDIA_TYPE_TUNEIN:
-            await self.coordinator.async_call(START_TUNEIN, {"guideId": media_id})
+            await self.coordinator.async_call(
+                START_TUNEIN, {"guideId": media_id, "startPosition": 0}
+            )
             return
         if media_source.is_media_source_id(media_id):
             item = await media_source.async_resolve_media(
@@ -353,7 +355,7 @@ class TssdkMediaPlayer(TssdkEntity, MediaPlayerEntity):
         url = async_process_play_media_url(self.hass, media_id)
         if not url.startswith(("http://", "https://")):
             raise ServiceValidationError(f"Cannot play {media_id!r}: not a URL")
-        await self.coordinator.async_call(START_URI, {"uri": url})
+        await self.coordinator.async_call(START_URI, {"uri": url, "startPosition": 0})
 
     async def async_browse_media(
         self,

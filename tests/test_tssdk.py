@@ -448,7 +448,7 @@ async def test_play_media(
     )
     assert stereo_client.calls[-1] == (
         "playback.source.start.uri",
-        ({"uri": "http://example.com/stream.mp3"},),
+        ({"uri": "http://example.com/stream.mp3", "startPosition": 0},),
     )
     await call(
         hass,
@@ -459,7 +459,7 @@ async def test_play_media(
     )
     assert stereo_client.calls[-1] == (
         "playback.source.start.tunein",
-        ({"guideId": "s269136"},),
+        ({"guideId": "s269136", "startPosition": 0},),
     )
     with pytest.raises(ServiceValidationError):
         await call(
@@ -499,7 +499,7 @@ async def test_play_media_source(
         )
     assert stereo_client.calls[-1] == (
         "playback.source.start.uri",
-        ({"uri": "http://192.0.2.1:8123/api/tts_proxy/abc.mp3"},),
+        ({"uri": "http://192.0.2.1:8123/api/tts_proxy/abc.mp3", "startPosition": 0},),
     )
 
 
