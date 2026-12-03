@@ -1,7 +1,7 @@
 [project]
 name = "ha-teufel"
 version = "0.1.0"
-description = "Home Assistant integration for Teufel streaming devices built on StreamUnlimited StreamSDK"
+description = "Home Assistant integration for Teufel devices of the Teufel Home app (StreamSDK and TSSDK firmware)"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.14.2"
@@ -10,6 +10,7 @@ dependencies = []
 [dependency-groups]
 dev = [
     "aiostreamsdk==0.1.0",  # keep in step with manifest.json
+    "aiotssdk==0.1.0",  # keep in step with manifest.json
     "pytest-homeassistant-custom-component==0.13.375",
     "ruff>=0.14",
     "mypy>=1.19",

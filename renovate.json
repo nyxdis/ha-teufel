@@ -19,6 +19,11 @@
   ],
   "packageRules": [
     {
+      "description": "Home Assistant decides the Python version",
+      "matchManagers": ["pyenv"],
+      "enabled": false
+    },
+    {
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions"
     },
@@ -26,6 +31,11 @@
       "description": "Keep manifest.json and pyproject.toml on the same aiostreamsdk",
       "matchPackageNames": ["aiostreamsdk"],
       "groupName": "aiostreamsdk"
+    },
+    {
+      "description": "Keep manifest.json and pyproject.toml on the same aiotssdk",
+      "matchPackageNames": ["aiotssdk"],
+      "groupName": "aiotssdk"
     },
     {
       "description": "The HA test harness pins Home Assistant; update it as one PR",
