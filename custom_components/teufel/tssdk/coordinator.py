@@ -256,7 +256,8 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
     @callback
     def _on_disconnect(self, error: Exception | None) -> None:
         """Show the device as offline and try to reconnect shortly."""
-        if error is None:
+        if error is None or self.hass.is_stopping:
+            # Our own disconnect, or Home Assistant closing its HTTP session.
             return
         self._reachability.mark_offline(error)
         self.async_update_listeners()
@@ -267,7 +268,8 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
 
     async def _reconnect(self, _now: Any) -> None:
         self._cancel_reconnect = None
-        await self.async_request_refresh()
+        if not self.hass.is_stopping:
+            await self.async_request_refresh()
 
     @callback
     def _stop_reconnect(self) -> None:

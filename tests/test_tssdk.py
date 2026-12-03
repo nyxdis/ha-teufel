@@ -43,7 +43,7 @@ from homeassistant.const import (
     STATE_PLAYING,
     STATE_UNAVAILABLE,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
@@ -207,6 +207,36 @@ async def test_preset_slots_changed_rereads_slots(
     stereo_client.push("playback.presets.slots.changed", None)
     await hass.async_block_till_done()
     assert stereo.runtime_data.data.get("playback.presets.slots") == ["a", None, None]
+
+
+async def test_no_reconnect_while_home_assistant_stops(
+    hass: HomeAssistant,
+    stereo: MockConfigEntry,
+    stereo_client: FakeTssdkClient,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    hass.set_state(CoreState.stopping)
+    stereo_client.drop()
+    freezer.tick(timedelta(seconds=RECONNECT_DELAY + 1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert stereo_client.connects == 1
+    hass.set_state(CoreState.running)
+
+
+async def test_reconnect_timer_skips_refresh_while_stopping(
+    hass: HomeAssistant,
+    stereo: MockConfigEntry,
+    stereo_client: FakeTssdkClient,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    stereo_client.drop()
+    hass.set_state(CoreState.stopping)
+    freezer.tick(timedelta(seconds=RECONNECT_DELAY + 1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert stereo_client.connects == 1
+    hass.set_state(CoreState.running)
 
 
 async def test_connection_loss_and_reconnect(
