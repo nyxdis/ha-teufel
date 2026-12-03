@@ -1,0 +1,42 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Teufel-Gerät hinzufügen",
+        "description": "Hostname oder IP-Adresse eines Teufel-Geräts mit StreamSDK-Firmware (z. B. Cinebar Pro 2).",
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Geräts."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Teufel-Gerät gefunden",
+        "description": "Möchtest du {name} hinzufügen?"
+      },
+      "reconfigure": {
+        "title": "Host ändern",
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Geräts."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Gerät fehlgeschlagen.",
+      "not_teufel_device": "Das ist kein Teufel-Gerät."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits eingerichtet.",
+      "cannot_connect": "Verbindung zum Gerät fehlgeschlagen.",
+      "not_teufel_device": "Das ist kein Teufel-Gerät.",
+      "not_ipv4_address": "Nur IPv4-Adressen werden unterstützt.",
+      "reconfigure_successful": "Der Host wurde aktualisiert.",
+      "wrong_device": "Dieser Host gehört zu einem anderen Gerät."
+    }
+  }
+}

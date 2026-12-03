@@ -1,0 +1,42 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add a Teufel device",
+        "description": "Enter the host name or IP address of a Teufel device with StreamSDK firmware (e.g. Cinebar Pro 2).",
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Host name or IP address of the device."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Teufel device found",
+        "description": "Do you want to add {name}?"
+      },
+      "reconfigure": {
+        "title": "Change host",
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Host name or IP address of the device."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the device.",
+      "not_teufel_device": "This device is not a Teufel device."
+    },
+    "abort": {
+      "already_configured": "This device is already configured.",
+      "cannot_connect": "Cannot connect to the device.",
+      "not_teufel_device": "This device is not a Teufel device.",
+      "not_ipv4_address": "Only IPv4 addresses are supported.",
+      "reconfigure_successful": "The host was updated.",
+      "wrong_device": "This host belongs to a different device."
+    }
+  }
+}

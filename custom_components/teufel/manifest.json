@@ -1,0 +1,27 @@
+{
+  "domain": "teufel",
+  "name": "Teufel",
+  "codeowners": [
+    "@nyxdis"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/nyxdis/ha-teufel",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/nyxdis/ha-teufel/issues",
+  "loggers": [
+    "aiostreamsdk"
+  ],
+  "requirements": [
+    "aiostreamsdk==0.1.0"
+  ],
+  "version": "0.1.0",
+  "zeroconf": [
+    {
+      "type": "_sues800device._tcp.local.",
+      "properties": {
+        "vendor": "teufel*"
+      }
+    }
+  ]
+}
