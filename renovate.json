@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":maintainLockFilesMonthly",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
+  "timezone": "Europe/Berlin",
+  "schedule": ["before 6am on monday"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Requirements in the integration manifest",
+      "managerFilePatterns": ["/(^|/)manifest\\.json$/"],
+      "matchStrings": ["\"(?<depName>[A-Za-z0-9_.-]+)==(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "pypi"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Keep manifest.json and pyproject.toml on the same aiostreamsdk",
+      "matchPackageNames": ["aiostreamsdk"],
+      "groupName": "aiostreamsdk"
+    },
+    {
+      "description": "The HA test harness pins Home Assistant; update it as one PR",
+      "matchPackageNames": ["pytest-homeassistant-custom-component"],
+      "groupName": "Home Assistant test harness"
+    }
+  ]
+}

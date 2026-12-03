@@ -1,5 +1,8 @@
 # Teufel for Home Assistant
 
+[![CI](https://github.com/nyxdis/ha-teufel/actions/workflows/ci.yml/badge.svg)](https://github.com/nyxdis/ha-teufel/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nyxdis/ha-teufel/badge)](https://scorecard.dev/viewer/?uri=github.com/nyxdis/ha-teufel)
+
 A Home Assistant integration for Teufel speakers and soundbars that run
 StreamUnlimited's **StreamSDK** firmware, such as the Cinebar Pro 2 or the
 Motiv Home. It talks to the device's local HTTP API through
