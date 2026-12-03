@@ -15,17 +15,26 @@ from aiostreamsdk import (
     StreamSDKConnectionError,
     StreamSDKPathNotFoundError,
 )
-from homeassistant.const import CONF_HOST
+from aiotssdk import (
+    CallResult,
+    DeviceInfo,
+    Event,
+    TssdkConnectionError,
+    TssdkNoSuchProcedureError,
+    TssdkNotAllowedError,
+)
+from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.teufel.const import DOMAIN
+from custom_components.teufel.const import API_TSSDK, CONF_API, DOMAIN
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
 CINEBAR_MEMBER_ID = "stream1955cinebarpro-00000000-0000-4000-8000-000000000000"
 MOTIV_MEMBER_ID = "stream1832motivhome-00000000-0000-4000-8000-000000000000"
+STEREO_M_ID = "00000000-0000-4000-8000-000000000002"
 HOST = "192.0.2.10"
 
 
@@ -109,6 +118,154 @@ class FakeTeufelClient:
             error, self.queue_error = self.queue_error, None
             raise error
         return events
+
+
+class FakeTssdkClient:
+    """Stands in for TssdkClient, answering from a recorded STEREO M 2 fixture."""
+
+    def __init__(self, fixture: dict[str, Any], host: str = HOST) -> None:
+        self.host = host
+        self.port = 8001
+        self.values: dict[str, Any] = copy.deepcopy(fixture["values"])
+        self.not_allowed: set[str] = set(fixture["not_allowed"])
+        self.sources: list[str] = list(fixture["sources"])
+        self.connected = False
+        self.offline = False
+        self.connects = 0
+        self.calls: list[tuple[str, tuple[Any, ...]]] = []
+        self.sets: list[tuple[str, Any]] = []
+        self.failing: set[str] = set()
+        self.callbacks: dict[str, list[Any]] = {}
+        self.disconnect_callbacks: list[Any] = []
+
+    def _check(self) -> None:
+        if self.offline or not self.connected:
+            raise TssdkConnectionError("offline")
+
+    async def connect(self) -> None:
+        if self.offline:
+            raise TssdkConnectionError("offline")
+        self.connected = True
+        self.connects += 1
+
+    async def close(self) -> None:
+        self.connected = False
+
+    async def get(self, name: str) -> Any:
+        self._check()
+        if name in self.not_allowed:
+            raise TssdkNotAllowedError("de.teufel.error.not_allowed")
+        if name not in self.values:
+            raise TssdkNoSuchProcedureError("wamp.error.no_such_procedure")
+        return copy.deepcopy(self.values[name])
+
+    async def set(self, name: str, value: Any) -> None:
+        self._check()
+        if name not in self.values:
+            raise TssdkNoSuchProcedureError("wamp.error.no_such_procedure")
+        self.sets.append((name, value))
+        self.values[name] = value
+
+    async def call(self, procedure: str, *args: Any) -> CallResult:
+        self._check()
+        self.calls.append((procedure, args))
+        if procedure in self.failing:
+            raise TssdkNotAllowedError("de.teufel.error.not_allowed")
+        if procedure == "playback.source.list":
+            return CallResult([list(self.sources)])
+        return CallResult([None])
+
+    async def subscribe(self, topic: str, callback: Any) -> Any:
+        self.callbacks.setdefault(topic, []).append(callback)
+
+        async def remove() -> None:
+            self.callbacks[topic].remove(callback)
+
+        return remove
+
+    def add_disconnect_callback(self, callback: Any) -> Any:
+        self.disconnect_callbacks.append(callback)
+        return lambda: self.disconnect_callbacks.remove(callback)
+
+    def push(self, topic: str, value: Any) -> None:
+        """Publish an event like the device does (stored value changes too)."""
+        if topic in self.values:
+            self.values[topic] = copy.deepcopy(value)
+        for callback in list(self.callbacks.get(topic, [])):
+            callback(Event(topic, [value]))
+
+    def drop(self) -> None:
+        """Lose the connection."""
+        self.connected = False
+        for callback in list(self.disconnect_callbacks):
+            callback(TssdkConnectionError("connection lost"))
+
+
+@pytest.fixture(autouse=True)
+def no_udp_discovery() -> Generator[None]:
+    """No TSSDK device answers UDP discovery unless a test says otherwise."""
+    with (
+        patch(
+            "custom_components.teufel.config_flow.get_device_info",
+            side_effect=TssdkConnectionError("no answer"),
+        ),
+        patch(
+            "custom_components.teufel.tssdk.coordinator.get_device_info",
+            side_effect=TssdkConnectionError("no answer"),
+        ),
+    ):
+        yield
+
+
+def stereo_m_info(host: str = HOST) -> DeviceInfo:
+    """The discovery answer of the recorded STEREO M 2."""
+    return DeviceInfo.from_response(host, load_fixture("stereo_m_2")["discovery"])
+
+
+@pytest.fixture
+def stereo_client() -> FakeTssdkClient:
+    """A fake STEREO M 2."""
+    return FakeTssdkClient(load_fixture("stereo_m_2"))
+
+
+def make_tssdk_entry(title: str = "Teufel STEREO M 2") -> MockConfigEntry:
+    """A config entry for a TSSDK device."""
+    return MockConfigEntry(
+        domain=DOMAIN,
+        title=title,
+        unique_id=STEREO_M_ID,
+        data={CONF_HOST: HOST, CONF_API: API_TSSDK, CONF_PORT: 8001},
+    )
+
+
+async def setup_tssdk(
+    hass: HomeAssistant, client: FakeTssdkClient, entry: MockConfigEntry
+) -> MockConfigEntry:
+    """Set up a TSSDK device with a fake client."""
+    entry.add_to_hass(hass)
+    with (
+        patch("custom_components.teufel.TssdkClient", return_value=client),
+        patch(
+            "custom_components.teufel.tssdk.coordinator.get_device_info",
+            return_value=stereo_m_info(),
+        ),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    return entry
+
+
+@pytest.fixture
+async def stereo(
+    hass: HomeAssistant, stereo_client: FakeTssdkClient
+) -> AsyncGenerator[MockConfigEntry]:
+    """A set-up STEREO M 2 with every entity enabled."""
+    with patch(
+        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default", True
+    ):
+        entry = await setup_tssdk(hass, stereo_client, make_tssdk_entry())
+    yield entry
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 @pytest.fixture(autouse=True)

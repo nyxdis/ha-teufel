@@ -1,0 +1,129 @@
+{
+  "_note": "Recorded from a Teufel STEREO M 2 (firmware 1.5.1); identifying values replaced.",
+  "values": {
+    "airplay.name": "Teufel STEREO M 2",
+    "audiocontrol.balance": 0,
+    "audiocontrol.channel_configuration": "MainRight",
+    "audiocontrol.connection.secondary": "Wireless",
+    "audiocontrol.eq.graphic.bands": [
+      {
+        "gain": 0,
+        "id": "treble",
+        "max": 10,
+        "min": -10,
+        "step": 1
+      },
+      {
+        "gain": 0,
+        "id": "mid",
+        "max": 10,
+        "min": -10,
+        "step": 1
+      },
+      {
+        "gain": 0,
+        "id": "bass",
+        "max": 10,
+        "min": -10,
+        "step": 1
+      }
+    ],
+    "audiocontrol.eq.position_based.primary.desk": "OnStand",
+    "audiocontrol.eq.position_based.primary.wall": "Wall",
+    "audiocontrol.eq.position_based.secondary.desk": "OnStand",
+    "audiocontrol.eq.position_based.secondary.wall": "Wall",
+    "audiocontrol.mute": false,
+    "audiocontrol.sound_modes.mono": false,
+    "audiocontrol.volume": 31,
+    "chromecast.tos.status": "TosNotAccepted",
+    "chromecast.usage_reports_enabled": false,
+    "chromecast.user_setup.is_required": false,
+    "chromecast.version": "20250512_0201_RC32",
+    "connectivity.bluetooth.devices": [],
+    "connectivity.bluetooth.discoverable": false,
+    "connectivity.connected_networks": [
+      {
+        "bssid": "02:00:00:00:00:99",
+        "frequencyInMhz": 5220,
+        "security": [
+          "Wpa2"
+        ],
+        "signalInPercent": 65,
+        "ssid": "Home",
+        "type": "Wireless",
+        "v4address": "192.0.2.30",
+        "v6address": "2001:db8::30"
+      }
+    ],
+    "connectivity.ethernet.state": "Disabled",
+    "connectivity.signal_strength": 65,
+    "connectivity.wifi.state": "Connected",
+    "device.id": "00000000-0000-4000-8000-000000000002",
+    "device.name": "Teufel STEREO M 2",
+    "hmi.aux_gain": 0,
+    "hmi.aux_signal_detection_sensitivity": 2,
+    "hmi.brightness.status_indicator": 100,
+    "hmi.brightness.top_elements": 100,
+    "hmi.locked": false,
+    "hmi.proximity_sensing": true,
+    "hmi.sound_icons_enabled": true,
+    "playback.allowed_actions": [],
+    "playback.metadata": {},
+    "playback.playback_state": "NoMediaPresent",
+    "playback.presets": [],
+    "playback.presets.slots": [
+      null,
+      null,
+      null
+    ],
+    "playback.repeat_mode": "Off",
+    "playback.shuffle_mode": "Off",
+    "playback.source": "AirPlay",
+    "power.auto_off.timeout": 0,
+    "power.standby.state": "Active",
+    "power.standby.timeout": 300,
+    "reporting.crash_report_mode": "Off",
+    "spotify.active_device": false,
+    "spotify.username": "spotify-user",
+    "stereo_pairing.wireless.status": {
+      "connected": true,
+      "state": "Paired"
+    },
+    "system.update.channel": "Beta",
+    "system.update.last_update_status": "Success",
+    "system.update.progress": 0,
+    "system.update.state": "Idle",
+    "system.update.version.installed": "1.5.1",
+    "system.update.version.pending": null
+  },
+  "not_allowed": [
+    "playback.position"
+  ],
+  "sources": [
+    "None",
+    "Uri",
+    "Spotify",
+    "Bluetooth",
+    "TuneIn",
+    "AirPlay",
+    "Aux",
+    "MyMusic",
+    "Chromecast",
+    "Optical",
+    "Tidal"
+  ],
+  "discovery": {
+    "colorId": 1,
+    "colorName": "White",
+    "deviceId": "00000000-0000-4000-8000-000000000002",
+    "deviceName": "Teufel STEREO M 2",
+    "discoveryType": "device",
+    "discoveryVersion": 1,
+    "firmwareVersion": "1.5.1",
+    "macAddress": "02:00:00:00:00:02",
+    "modelId": 35,
+    "modelName": "Stereo_M_2",
+    "productName": "Teufel STEREO M 2",
+    "wampPort": 8001
+  }
+}
