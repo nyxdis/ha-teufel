@@ -22,7 +22,7 @@ from homeassistant.components.media_player.const import (
     RepeatMode,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import (
@@ -108,9 +108,10 @@ async def async_setup_media_player(
 
 
 class TssdkMediaPlayer(TssdkEntity, MediaPlayerEntity):
-    """The device as a media player; off means standby."""
+    """The device as a media player; off means standby or unreachable."""
 
     _attr_device_class = MediaPlayerDeviceClass.SPEAKER
+    _available_offline = True
     _attr_volume_step = 0.02
 
     def __init__(self, coordinator: TssdkCoordinator) -> None:
@@ -159,7 +160,9 @@ class TssdkMediaPlayer(TssdkEntity, MediaPlayerEntity):
 
     @property
     def state(self) -> MediaPlayerState | None:
-        """Off in standby; otherwise the playback state."""
+        """Off in standby or while unreachable; otherwise the playback state."""
+        if not self.coordinator.online:
+            return MediaPlayerState.OFF
         standby = self.prop_value
         if standby is None:
             return None
@@ -288,6 +291,10 @@ class TssdkMediaPlayer(TssdkEntity, MediaPlayerEntity):
 
     async def async_turn_on(self) -> None:
         """Leave standby."""
+        if not self.coordinator.online:
+            raise HomeAssistantError(
+                "The device is not reachable; switch it on at the device"
+            )
         await self.coordinator.async_call(STANDBY_LEAVE)
 
     async def async_turn_off(self) -> None:

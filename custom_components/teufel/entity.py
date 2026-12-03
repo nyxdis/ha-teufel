@@ -15,6 +15,8 @@ class TeufelEntity(CoordinatorEntity[TeufelCoordinator]):
     """An entity backed by one StreamSDK node."""
 
     _attr_has_entity_name = True
+    # Media players stay available and show "off" while the device is offline.
+    _available_offline = False
 
     def __init__(
         self,
@@ -43,7 +45,11 @@ class TeufelEntity(CoordinatorEntity[TeufelCoordinator]):
     @property
     def available(self) -> bool:
         """Available while the device answers and has this node."""
-        return super().available and self.node is not None
+        return (
+            super().available
+            and (self.coordinator.online or self._available_offline)
+            and self.node is not None
+        )
 
 
 def _normalize(value: Any) -> str:

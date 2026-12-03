@@ -39,7 +39,7 @@ def tssdk_diagnostics(
     return async_redact_data(
         {
             "entry": entry_data,
-            "connected": coordinator.connected,
+            "online": coordinator.online,
             "discovery": asdict(coordinator.info) if coordinator.info else None,
             "sources": list(data.sources),
             "properties": values,

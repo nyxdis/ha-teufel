@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 import logging
 from typing import TYPE_CHECKING, Any
@@ -47,6 +47,7 @@ from .const import (
     SCAN_INTERVAL,
 )
 from .descriptions import ACTION_PATHS, VALUE_PATHS
+from .reachability import Reachability, entry_store
 
 if TYPE_CHECKING:
     from . import TeufelConfigEntry
@@ -99,7 +100,12 @@ class TeufelData:
 
 
 class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
-    """Read all known nodes, then follow changes through the event queue."""
+    """Read all known nodes, then follow changes through the event queue.
+
+    What the device has is saved after each successful probe; while the
+    device is unreachable (a switched-off battery speaker) the coordinator
+    keeps that last known state and reports the device as offline.
+    """
 
     config_entry: TeufelConfigEntry
 
@@ -121,31 +127,89 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
         self._inputs: list[dict[str, Any]] = []
         self._presets: list[dict[str, Any]] = []
         self._actions: frozenset[str] = frozenset()
-        self._prefetched: dict[str, Node] | None = None
         self._has_play_time = False
         self._latest_position: PlayPosition | None = None
+        self._probed = False
+        self._entity_catalog: tuple[Any, ...] | None = None
+        self._store = entry_store(hass, entry.entry_id)
+        self._reachability = Reachability(_LOGGER, client.host)
 
     @property
     def device_id(self) -> str:
         """Stable id of the device (its StreamSDK member id)."""
         return self.config_entry.unique_id or self.config_entry.entry_id
 
-    async def _async_setup(self) -> None:
-        """Find out which nodes this device has."""
+    @property
+    def online(self) -> bool:
+        """Whether the device answered the last request."""
+        return self._reachability.online
+
+    async def async_start(self) -> None:
+        """First refresh; falls back to the last known state if the device is off.
+
+        Without a stored state the device has to answer, otherwise setup is
+        retried later (``ConfigEntryNotReady``).
+        """
+        if await self._async_restore():
+            await self.async_refresh()
+        else:
+            await self.async_config_entry_first_refresh()
+        self._entity_catalog = self._catalog()
+
+    async def _async_restore(self) -> bool:
+        """Load the state saved by the last probe; False if there is none."""
+        stored = await self._store.async_load()
+        if not stored:
+            return False
         try:
-            nodes = await self.client.get_nodes(
-                sorted(VALUE_PATHS), max_parallel=MAX_PARALLEL_REQUESTS
-            )
-            actions = await self.client.get_nodes(
-                sorted(ACTION_PATHS), max_parallel=MAX_PARALLEL_REQUESTS
-            )
-            input_rows = await self.client.get_rows(PATH_INPUTS)
-            enum_paths = sorted(
-                {node.enum_path for node in nodes.values() if node.enum_path}
-            )
-            enums = {path: await self._fetch_enum(path) for path in enum_paths}
-        except StreamSDKConnectionError as err:
-            raise UpdateFailed(f"Cannot reach {self.client.host}: {err}") from err
+            nodes = {str(n["path"]): Node(**n) for n in stored["nodes"]}
+            enums = {
+                str(path): [EnumOption(title=str(t), value=v) for t, v in options]
+                for path, options in stored["enums"].items()
+            }
+            actions = frozenset(str(a) for a in stored["actions"])
+            inputs = [dict(row) for row in stored["inputs"]]
+            presets = [dict(row) for row in stored["presets"]]
+            has_play_time = bool(stored["play_time"])
+        except (AttributeError, KeyError, TypeError, ValueError) as err:
+            _LOGGER.debug("Ignoring stored state of %s: %s", self.client.host, err)
+            return False
+        self._value_paths = sorted(nodes)
+        self._enums = enums
+        self._actions = actions
+        self._inputs = inputs
+        self._presets = presets
+        self._has_play_time = has_play_time
+        self.data = self._snapshot(nodes)
+        return True
+
+    def _catalog(self) -> tuple[Any, ...]:
+        """What decides which entities exist."""
+        return (tuple(self._value_paths), tuple(sorted(self._actions)))
+
+    def _snapshot(self, nodes: dict[str, Node]) -> TeufelData:
+        return TeufelData(
+            nodes=nodes,
+            enums=self._enums,
+            inputs=self._inputs,
+            presets=self._presets,
+            actions=self._actions,
+            position=self._latest_position,
+        )
+
+    async def _probe(self) -> dict[str, Node]:
+        """Find out which nodes this device has, read them and save the result."""
+        nodes = await self.client.get_nodes(
+            sorted(VALUE_PATHS), max_parallel=MAX_PARALLEL_REQUESTS
+        )
+        actions = await self.client.get_nodes(
+            sorted(ACTION_PATHS), max_parallel=MAX_PARALLEL_REQUESTS
+        )
+        input_rows = await self.client.get_rows(PATH_INPUTS)
+        enum_paths = sorted(
+            {node.enum_path for node in nodes.values() if node.enum_path}
+        )
+        enums = {path: await self._fetch_enum(path) for path in enum_paths}
 
         self._value_paths = sorted(p for p, n in nodes.items() if n.type == "value")
         self._actions = frozenset(p for p, n in actions.items() if n.type == "action")
@@ -156,8 +220,28 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
         ]
         self._presets = await self._fetch_presets()
         self._enums = enums
-        self._prefetched = {p: nodes[p] for p in self._value_paths}
         await self._read_position()
+        self._probed = True
+        values = {p: nodes[p] for p in self._value_paths}
+        if self._entity_catalog is not None and self._catalog() != self._entity_catalog:
+            _LOGGER.info(
+                "Teufel device at %s changed its features; reloading", self.client.host
+            )
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+        await self._store.async_save(
+            {
+                "nodes": [asdict(node) for node in values.values()],
+                "enums": {
+                    path: [[o.title, o.value] for o in options]
+                    for path, options in self._enums.items()
+                },
+                "actions": sorted(self._actions),
+                "inputs": self._inputs,
+                "presets": self._presets,
+                "play_time": self._has_play_time,
+            }
+        )
+        return values
 
     async def _fetch_enum(self, path: str) -> list[EnumOption]:
         try:
@@ -193,27 +277,24 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
         ]
 
     async def _async_update_data(self) -> TeufelData:
-        """Read all nodes (the first time, reuse what setup already read)."""
-        if self._prefetched is not None:
-            nodes, self._prefetched = self._prefetched, None
-        else:
-            try:
+        """Read all nodes; the first successful time, find out what the device has."""
+        try:
+            if not self._probed:
+                nodes = await self._probe()
+            else:
                 nodes = await self.client.get_nodes(
                     self._value_paths, max_parallel=MAX_PARALLEL_REQUESTS
                 )
                 self._presets = await self._fetch_presets()
                 if self._has_play_time:
                     await self._read_position()
-            except StreamSDKConnectionError as err:
+        except StreamSDKConnectionError as err:
+            if self.data is None:
                 raise UpdateFailed(f"Cannot reach {self.client.host}: {err}") from err
-        return TeufelData(
-            nodes=nodes,
-            enums=self._enums,
-            inputs=self._inputs,
-            presets=self._presets,
-            actions=self._actions,
-            position=self._latest_position,
-        )
+            self._reachability.mark_offline(err)
+            return self.data
+        self._reachability.mark_online()
+        return self._snapshot(nodes)
 
     @callback
     def start_event_listener(self) -> None:
@@ -241,6 +322,13 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
             self.client.host,
             "connected" if connected else "disconnected",
         )
+        if connected != self.online:
+            # The device was switched on or off: find out now, not at the next poll.
+            self.config_entry.async_create_task(
+                self.hass,
+                self.async_request_refresh(),
+                name=f"{DOMAIN} refresh {self.config_entry.entry_id}",
+            )
 
     @callback
     def apply_events(self, events: list[Event]) -> None:

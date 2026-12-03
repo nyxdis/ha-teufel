@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN, MANUFACTURER, POSITION_TOLERANCE_MS, SCAN_INTERVAL
 from ..coordinator import PlayPosition
+from ..reachability import Reachability, entry_store
 from .const import (
     DEVICE_NAME,
     DISTANCE,
@@ -86,7 +87,12 @@ class TssdkData:
 
 
 class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
-    """Read all properties, then follow changes through WAMP events."""
+    """Read all properties, then follow changes through WAMP events.
+
+    What the device has is saved after each successful probe; while the
+    device is unreachable the coordinator keeps that last known state and
+    reports the device as offline.
+    """
 
     config_entry: TeufelConfigEntry
 
@@ -105,9 +111,12 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         self.info: TssdkDeviceInfo | None = None
         self._properties: list[str] = []
         self._sources: tuple[str, ...] = ()
-        self._prefetched: dict[str, Any] | None = None
         self._latest_position: PlayPosition | None = None
         self._cancel_reconnect: Any = None
+        self._probed = False
+        self._entity_catalog: tuple[Any, ...] | None = None
+        self._store = entry_store(hass, entry.entry_id)
+        self._reachability = Reachability(_LOGGER, client.host)
 
     @property
     def device_id(self) -> str:
@@ -115,41 +124,90 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         return self.config_entry.unique_id or self.config_entry.entry_id
 
     @property
-    def connected(self) -> bool:
+    def online(self) -> bool:
         """Whether the WAMP session is up."""
         return self.client.connected
 
-    async def _async_setup(self) -> None:
-        """Connect, find out which properties the device has and subscribe."""
+    async def async_start(self) -> None:
+        """First refresh; falls back to the last known state if the device is off.
+
+        Without a stored state the device has to answer, otherwise setup is
+        retried later (``ConfigEntryNotReady``).
+        """
+        self.config_entry.async_on_unload(
+            self.client.add_disconnect_callback(self._on_disconnect)
+        )
+        self.config_entry.async_on_unload(self._stop_reconnect)
+        if await self._async_restore():
+            await self.async_refresh()
+        else:
+            await self.async_config_entry_first_refresh()
+        self._entity_catalog = self._catalog(self.data.values)
+
+    async def _async_restore(self) -> bool:
+        """Load the state saved by the last probe; False if there is none."""
+        stored = await self._store.async_load()
+        if not stored:
+            return False
         try:
-            await self.client.connect()
-            values = await self._read(PROPERTIES, probe=True)
-            try:
-                sources = (await self.client.call(SOURCE_LIST)).value
-            except TssdkApiError:
-                sources = []
-        except TssdkConnectionError as err:
-            raise UpdateFailed(f"Cannot reach {self.client.host}: {err}") from err
+            values = dict(stored["values"])
+            sources = tuple(str(s) for s in stored["sources"])
+            info = stored.get("info")
+            device = TssdkDeviceInfo(**info) if info else None
+        except (AttributeError, KeyError, TypeError, ValueError) as err:
+            _LOGGER.debug("Ignoring stored state of %s: %s", self.client.host, err)
+            return False
+        self._properties = sorted(values)
+        self._sources = sources
+        self.info = device
+        self.data = TssdkData(values=values, sources=sources)
+        return True
+
+    @staticmethod
+    def _catalog(values: dict[str, Any]) -> tuple[Any, ...]:
+        """What decides which entities exist: properties and list entries."""
+        entries = tuple(
+            (name, tuple(str(i.get("id")) for i in items if isinstance(i, dict)))
+            for name in (EQ_BANDS, LEVELS, DISTANCES)
+            if isinstance(items := values.get(name), list)
+        )
+        return (tuple(sorted(values)), entries)
+
+    async def _probe(self) -> dict[str, Any]:
+        """Find out which properties the device has, subscribe and save the result."""
+        values = await self._read(PROPERTIES, probe=True)
+        try:
+            sources = (await self.client.call(SOURCE_LIST)).value
+        except TssdkApiError:
+            sources = []
         try:
             self.info = await get_device_info(self.client.host)
         except TssdkError as err:
             _LOGGER.debug("No discovery answer from %s: %s", self.client.host, err)
         self._properties = sorted(values)
         self._sources = tuple(str(s) for s in sources or [])
-        self._prefetched = values
-        self._latest_position = _position(values.get(POSITION))
-        try:
-            for name in [*self._properties, *ITEM_EVENTS, PRESET_SLOTS_CHANGED]:
-                try:
-                    await self.client.subscribe(name, self._on_event)
-                except TssdkApiError as err:
-                    _LOGGER.debug("Cannot subscribe to %s: %s", name, err)
-        except TssdkConnectionError as err:
-            raise UpdateFailed(f"Cannot reach {self.client.host}: {err}") from err
-        self.config_entry.async_on_unload(
-            self.client.add_disconnect_callback(self._on_disconnect)
+        for name in [*self._properties, *ITEM_EVENTS, PRESET_SLOTS_CHANGED]:
+            try:
+                await self.client.subscribe(name, self._on_event)
+            except TssdkApiError as err:
+                _LOGGER.debug("Cannot subscribe to %s: %s", name, err)
+        self._probed = True
+        if (
+            self._entity_catalog is not None
+            and self._catalog(values) != self._entity_catalog
+        ):
+            _LOGGER.info(
+                "Teufel device at %s changed its features; reloading", self.client.host
+            )
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+        await self._store.async_save(
+            {
+                "values": values,
+                "sources": list(self._sources),
+                "info": asdict(self.info) if self.info is not None else None,
+            }
         )
-        self.config_entry.async_on_unload(self._stop_reconnect)
+        return values
 
     async def _read(self, names: Any, *, probe: bool = False) -> dict[str, Any]:
         """Read properties in parallel.
@@ -177,27 +235,31 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
 
     async def _async_update_data(self) -> TssdkData:
         """Read all properties (reconnecting first if the session dropped)."""
-        if self._prefetched is not None:
-            values, self._prefetched = self._prefetched, None
-        else:
-            try:
-                if not self.client.connected:
-                    await self.client.connect()
+        try:
+            if not self.client.connected:
+                await self.client.connect()
+            if self._probed:
                 values = await self._read(self._properties)
-            except TssdkConnectionError as err:
+            else:
+                values = await self._probe()
+        except TssdkConnectionError as err:
+            if self.data is None:
                 raise UpdateFailed(f"Cannot reach {self.client.host}: {err}") from err
-            self._latest_position = _position(values.get(POSITION))
+            self._reachability.mark_offline(err)
+            return self.data
+        self._reachability.mark_online()
+        self._latest_position = _position(values.get(POSITION))
         return TssdkData(
             values=values, sources=self._sources, position=self._latest_position
         )
 
     @callback
     def _on_disconnect(self, error: Exception | None) -> None:
-        """Mark the device unavailable and try to reconnect shortly."""
+        """Show the device as offline and try to reconnect shortly."""
         if error is None:
             return
-        _LOGGER.debug("Connection to %s lost: %s", self.client.host, error)
-        self.async_set_update_error(UpdateFailed(str(error)))
+        self._reachability.mark_offline(error)
+        self.async_update_listeners()
         self._stop_reconnect()
         self._cancel_reconnect = async_call_later(
             self.hass, RECONNECT_DELAY, self._reconnect

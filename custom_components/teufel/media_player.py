@@ -17,7 +17,7 @@ from homeassistant.components.media_player.const import (
     MediaType,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import TeufelConfigEntry
@@ -99,10 +99,12 @@ def _meta(item: dict[str, Any]) -> dict[str, Any]:
 class TeufelMediaPlayer(TeufelEntity, MediaPlayerEntity):
     """The device as a media player.
 
-    On means the device is ``online``; off means network standby.
+    On means the device is ``online``; off means network standby, or that the
+    device does not answer (e.g. a switched-off battery speaker).
     """
 
     _attr_device_class = MediaPlayerDeviceClass.SPEAKER
+    _available_offline = True
     _attr_volume_step = 0.02
 
     def __init__(self, coordinator: TeufelCoordinator) -> None:
@@ -161,7 +163,9 @@ class TeufelMediaPlayer(TeufelEntity, MediaPlayerEntity):
 
     @property
     def state(self) -> MediaPlayerState | None:
-        """Off in standby; otherwise the player state."""
+        """Off in standby or while unreachable; otherwise the player state."""
+        if not self.coordinator.online:
+            return MediaPlayerState.OFF
         target = self._power_target
         if target is None:
             return None
@@ -289,6 +293,10 @@ class TeufelMediaPlayer(TeufelEntity, MediaPlayerEntity):
 
     async def async_turn_on(self) -> None:
         """Leave standby."""
+        if not self.coordinator.online:
+            raise HomeAssistantError(
+                "The device is not reachable; switch it on at the device"
+            )
         await self.coordinator.async_activate(PATH_GO_ONLINE)
 
     async def async_turn_off(self) -> None:

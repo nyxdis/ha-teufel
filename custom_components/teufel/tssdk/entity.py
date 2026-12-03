@@ -14,6 +14,8 @@ class TssdkEntity(CoordinatorEntity[TssdkCoordinator]):
     """An entity backed by one property of a TSSDK device."""
 
     _attr_has_entity_name = True
+    # Media players stay available and show "off" while the device is offline.
+    _available_offline = False
 
     def __init__(
         self,
@@ -39,6 +41,6 @@ class TssdkEntity(CoordinatorEntity[TssdkCoordinator]):
         """Available while the device is connected and has the property."""
         return (
             super().available
-            and self.coordinator.connected
+            and (self.coordinator.online or self._available_offline)
             and self.coordinator.data.has(self._prop)
         )
