@@ -3,12 +3,18 @@
 [![CI](https://github.com/nyxdis/ha-teufel/actions/workflows/ci.yml/badge.svg)](https://github.com/nyxdis/ha-teufel/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nyxdis/ha-teufel/badge)](https://scorecard.dev/viewer/?uri=github.com/nyxdis/ha-teufel)
 
-A Home Assistant integration for Teufel speakers and soundbars that run
-StreamUnlimited's **StreamSDK** firmware, such as the Cinebar Pro 2 or the
-Motiv Home. It talks to the device's local HTTP API through
-[aiostreamsdk](https://github.com/nyxdis/aiostreamsdk), follows changes through
-the device's event queue (push), and re-reads everything every 60 seconds as
-a fallback.
+A Home Assistant integration for the Teufel speakers and soundbars you control
+with the Teufel Home app. Teufel uses two firmware platforms for them, and the
+integration speaks both:
+
+- **StreamSDK** (Cinebar Pro 2, Motiv Home, …): the device's local HTTP API
+  through [aiostreamsdk](https://github.com/nyxdis/aiostreamsdk), with changes
+  pushed through its event queue.
+- **TSSDK** (STEREO M 2, …): the device's local WAMP API through
+  [aiotssdk](https://github.com/nyxdis/aiotssdk), with changes pushed as events.
+
+Everything is local, and the integration re-reads all values every 60 seconds
+as a fallback.
 
 This is a community project. It is not made, endorsed or supported by
 Lautsprecher Teufel GmbH; "Teufel" and the Teufel logo are their trademarks
@@ -16,16 +22,20 @@ and are used here only to show which devices the integration works with.
 
 ## Features
 
-- **Media player**: on/off (network standby), volume, mute, input selection
-  (HDMI, optical, line-in, …), stored presets, sound mode, play/pause/skip,
-  now-playing information with track position for streams, and TuneIn stations via
-  `media_player.play_media`.
+- **Media player**: on/off (standby), volume, mute, input selection
+  (HDMI, optical, AUX, …), stored presets, sound mode, play/pause/skip,
+  now-playing information with track position and cover art for streams, and
+  TuneIn stations via `media_player.play_media`. On TSSDK devices it also plays
+  URLs and Home Assistant media (local files, text-to-speech) and only offers
+  the playback buttons the current source allows.
 - **Settings as entities**: every setting the device exposes and allows to be
   changed becomes a switch, number, select or text entity (bass, treble, lip
   sync, equalizer, speaker levels and distances, Dolby/DTS options, display
-  brightness, standby timer, Bluetooth options, …).
+  brightness, standby timer, Bluetooth options, speaker placement, button
+  lock, proximity sensor, …).
 - **Sensors**: decoder, sample rate, channels, wireless speaker connections,
-  battery level and charging (Motiv Home), Wi-Fi signal, firmware versions.
+  battery level and charging (Motiv Home), Wi-Fi signal, IP address, connected
+  Bluetooth device, firmware versions and update channel.
 - **Firmware updates**: an update entity that downloads and installs
   firmware the device has found.
 - **Buttons**: reboot, check for firmware updates, factory reset.
@@ -39,12 +49,14 @@ disabled; enable them in the device page if you need them.
 
 | Device | Firmware |
 | --- | --- |
-| Cinebar Pro 2 | 1.0.201 |
-| Motiv Home | 1.0.36 |
+| Cinebar Pro 2 | 1.0.201 (StreamSDK) |
+| Motiv Home | 1.0.36 (StreamSDK) |
+| STEREO M 2 | 1.5.1 (TSSDK) |
 
-Other Teufel StreamSDK devices should work. Devices that announce themselves
-as `_teufelstreaming._tcp` (for example the Stereo M 2) run a different
-firmware without this API and are not supported. For Raumfeld devices, see
+Other devices of the Teufel Home app should work. TSSDK devices other than the
+STEREO M 2 may have settings the integration does not know yet (for example
+soundbar calibration); please open an issue with the device's diagnostics.
+Raumfeld devices use a different app and platform; see
 [teufel_raumfeld](https://github.com/B5r1oJ0A9G/teufel_raumfeld).
 
 ## Installation
@@ -62,7 +74,7 @@ it with *Reconfigure*.
 
 ## Things to know
 
-- **Changing anything wakes the device.** StreamSDK counts every write as
+- **Changing anything wakes StreamSDK devices.** StreamSDK counts every write as
   user activity, so turning a switch, changing the volume or pressing a button
   takes the device out of standby. Reading state does not. The integration
   never writes on its own.
@@ -71,6 +83,9 @@ it with *Reconfigure*.
   button triggers a check on demand (and wakes the device).
 - **Presets** appear as sources of the media player once a preset is stored
   on the device (with the Teufel app or the device's buttons).
+- **Play a URL or Home Assistant media** on TSSDK devices with
+  `media_player.play_media` (any `http(s)` URL), the media browser, or a
+  text-to-speech action targeting the speaker.
 - **TuneIn**: play a station with its guide id:
 
   ```yaml
