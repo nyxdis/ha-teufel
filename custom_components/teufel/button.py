@@ -47,7 +47,7 @@ class TeufelButton(TeufelEntity, ButtonEntity):
     @property
     def available(self) -> bool:
         """Action nodes have no value; available while the device answers."""
-        return self.coordinator.last_update_success
+        return self.coordinator.last_update_success and self.coordinator.online
 
     async def async_press(self) -> None:
         """Run the action."""
