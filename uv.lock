@@ -231,26 +231,26 @@ wheels = [
 
 [[package]]
 name = "aiostreamsdk"
-version = "0.1.0"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3d/8b/513193322d6f012805c21f10cf2240401a3e1b831e843c0ff1654cd82569/aiostreamsdk-0.1.0.tar.gz", hash = "sha256:0f30db80d170d1f4f426892679b5da1ec0dc3f59bfc6f1bec1e610e586e771e9", size = 138986, upload-time = "2026-12-03T10:00:28.922Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f4/ca/657eae8ae64a07592d63143f954d2999ad3a9a1b1acb6e79f67f9968f332/aiostreamsdk-0.2.0.tar.gz", hash = "sha256:ef9fe57aed71debb9d60572f96caeda1b7f73d43f900db88bd8129b21e1343f9", size = 141112, upload-time = "2026-12-05T22:59:42.052Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ba/e7/5759686184de30e39a729db69e10e7dae2c52934a31479c14e7b5fab8598/aiostreamsdk-0.1.0-py3-none-any.whl", hash = "sha256:bb9ca870088216fa89ef81fccff3f115b05e29c24998d4d4071464a06b4e32ad", size = 10215, upload-time = "2026-12-03T10:00:27.771Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/e7/87a4fcb9db75823b6d8fa789da681b5a3e1d3d55213d5fc67c0e1fcebe41/aiostreamsdk-0.2.0-py3-none-any.whl", hash = "sha256:69c5f6332de8649462689920688f2e201f88d9597216137edeb6496457d89397", size = 10754, upload-time = "2026-12-05T22:59:41.156Z" },
 ]
 
 [[package]]
 name = "aiotssdk"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6a/fd/542bdebfd4f5039e0e216b410a48ec3ea5f463b667734023470d432c3df6/aiotssdk-0.1.0.tar.gz", hash = "sha256:e6b26c386f1825f3a9b69f8ed70c03e85bddadf49b08aa2c099662a0a52c6523", size = 144701, upload-time = "2026-12-03T11:28:32.053Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/52/82/0c64d05592bc688ae730c7af1747cdac42717bce32b102cf41bf93a76363/aiotssdk-0.1.1.tar.gz", hash = "sha256:7eadb283936d9bc39268b12e89c1a9fbe3d7dc9920fc50b653c1760f053499b8", size = 145436, upload-time = "2026-12-05T22:57:57.377Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/87/f7/353a90a0411c80ec6b6e0a8e0d660144b3f8a1b77c3bb8503c9c20ab37ba/aiotssdk-0.1.0-py3-none-any.whl", hash = "sha256:7f021867e83ff9e115199b9e273c5c4e54e3041d06fdc0f67c5d275c94efdad1", size = 11196, upload-time = "2026-12-03T11:28:29.684Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/b6/7ec412b16a6345a2e1a603c3af12705dca6a19f862858513a068cd1578f1/aiotssdk-0.1.1-py3-none-any.whl", hash = "sha256:2cf02d74f184debbeb74dc7f58d98781b10eef386872d21cf2582f27575f80bf", size = 11373, upload-time = "2026-12-05T22:57:56.068Z" },
 ]
 
 [[package]]
@@ -1303,8 +1303,8 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aiostreamsdk", specifier = "==0.1.0" },
-    { name = "aiotssdk", specifier = "==0.1.0" },
+    { name = "aiostreamsdk", specifier = "==0.2.0" },
+    { name = "aiotssdk", specifier = "==0.1.1" },
     { name = "bandit", specifier = ">=1.9" },
     { name = "mypy", specifier = ">=1.19" },
     { name = "pip-audit", specifier = ">=2.9" },

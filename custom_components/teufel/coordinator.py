@@ -322,6 +322,8 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
                 raise UpdateFailed(f"Cannot reach {self.client.host}: {err}") from err
             self._reachability.mark_offline(err)
             return self.data
+        except StreamSDKApiError as err:
+            raise UpdateFailed(f"Error from {self.client.host}: {err}") from err
         finally:
             self._changed_in_poll = None
         self._reachability.mark_online()
