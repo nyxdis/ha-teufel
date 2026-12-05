@@ -320,6 +320,18 @@ async def test_silent_dead_connection_is_dropped_then_reconnects(
     )
 
 
+async def test_poll_calls_connect_while_connected(
+    hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
+) -> None:
+    # connect() on a live session renews missing subscriptions, so it is never skipped.
+    assert stereo_client.connected
+    calls = stereo_client.connect_calls
+    async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert stereo_client.connect_calls == calls + 1
+    assert stereo_client.connects == 1
+
+
 async def test_closed_disconnect_is_ignored(
     hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
 ) -> None:

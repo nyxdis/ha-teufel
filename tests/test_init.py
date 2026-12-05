@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 from unittest.mock import patch
 
-from aiostreamsdk import Event, Node, StreamSDKConnectionError
+from aiostreamsdk import Event, Node, StreamSDKApiError, StreamSDKConnectionError
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
+import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -95,6 +97,28 @@ async def test_failed_refresh_makes_entities_unavailable(
     async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL * 2)
     await hass.async_block_till_done()
     assert float(hass.states.get(number).state) == -2
+
+
+async def test_device_error_during_poll_is_surfaced_then_recovers(
+    hass: HomeAssistant,
+    cinebar: MockConfigEntry,
+    cinebar_client: FakeTeufelClient,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    number = entity_id(hass, "number", "bass")
+    caplog.set_level(logging.DEBUG)
+    with patch.object(
+        cinebar_client, "get_nodes", side_effect=StreamSDKApiError("someError", "boom")
+    ):
+        async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL)
+        await hass.async_block_till_done()
+    assert hass.states.get(number).state == STATE_UNAVAILABLE
+    assert "boom" in caplog.text
+    assert "Unexpected error" not in caplog.text
+
+    async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL * 2)
+    await hass.async_block_till_done()
+    assert hass.states.get(number).state != STATE_UNAVAILABLE
 
 
 async def test_event_listener_recovers_from_queue_errors(

@@ -239,13 +239,13 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         return {n: v for n, v in zip(names, results, strict=True) if v is not missing}
 
     async def _async_update_data(self) -> TssdkData:
-        """Read all properties (reconnecting first if the session dropped)."""
+        """Read all properties, connecting first."""
         if self._stopping and self.data is not None:
             return self.data
         self._changed_in_poll = set()
         try:
-            if not self.client.connected:
-                await self.client.connect()
+            # Also renews subscriptions that a half-failed connect() left missing.
+            await self.client.connect()
             if self._probed:
                 values = await self._read(self._properties)
             else:

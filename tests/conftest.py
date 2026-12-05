@@ -84,7 +84,7 @@ class FakeTeufelClient:
         return node.value
 
     async def get_rows(
-        self, path: str, start: int = 0, end: int = 200
+        self, path: str, start: int = 0, end: int | None = None
     ) -> list[dict[str, Any]]:
         self._check()
         if path not in self.rows:
@@ -109,6 +109,11 @@ class FakeTeufelClient:
         self.queues_created += 1
         return f"queue-{self.queues_created}"
 
+    async def delete_queue(
+        self, queue_id: str, paths: Any, *, timeout: float | None = None
+    ) -> None:
+        return None  # best effort, never raises
+
     async def poll_queue(
         self, queue_id: str, timeout: int = 10
     ) -> list[dict[str, Any]]:
@@ -131,7 +136,8 @@ class FakeTssdkClient:
         self.sources: list[str] = list(fixture["sources"])
         self.connected = False
         self.offline = False
-        self.connects = 0
+        self.connects = 0  # sessions opened
+        self.connect_calls = 0  # connect() calls, also while connected
         self.calls: list[tuple[str, tuple[Any, ...]]] = []
         self.sets: list[tuple[str, Any]] = []
         self.failing: set[str] = set()
@@ -143,6 +149,9 @@ class FakeTssdkClient:
             raise TssdkConnectionError("offline")
 
     async def connect(self) -> None:
+        self.connect_calls += 1
+        if self.connected:
+            return
         if self.offline:
             raise TssdkConnectionError("offline")
         self.connected = True
