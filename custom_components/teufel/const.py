@@ -10,7 +10,6 @@ MANUFACTURER: Final = "Lautsprecher Teufel GmbH"
 
 # Which API a config entry uses; entries without it are StreamSDK devices.
 CONF_API: Final = "api"
-API_STREAMSDK: Final = "streamsdk"
 API_TSSDK: Final = "tssdk"
 
 # Full refresh as a safety net; changes normally arrive through the event queue.

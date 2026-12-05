@@ -148,6 +148,11 @@ class FakeTssdkClient:
         self.connected = True
         self.connects += 1
 
+    async def disconnect(self) -> None:
+        self.connected = False
+        for callback in list(self.disconnect_callbacks):
+            callback(None)
+
     async def close(self) -> None:
         self.connected = False
 

@@ -21,7 +21,9 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
+from custom_components.teufel.button import TeufelButton
 from custom_components.teufel.const import SCAN_INTERVAL
+from custom_components.teufel.descriptions import BUTTONS
 
 from .conftest import (
     STEREO_M_ID,
@@ -121,6 +123,18 @@ async def test_going_offline_while_loaded(
     await poll(hass)
     assert hass.states.get(bass).state == STATE_UNAVAILABLE
     assert hass.states.get(player).state == STATE_OFF
+
+
+async def test_buttons_are_unavailable_while_offline(
+    hass: HomeAssistant, cinebar_client: FakeTeufelClient
+) -> None:
+    entry = await setup_device(hass, cinebar_client, make_entry())
+    button = TeufelButton(entry.runtime_data, BUTTONS[0])
+    assert button.available
+
+    cinebar_client.offline = True
+    await poll(hass)
+    assert not button.available
 
 
 async def test_event_queue_reconnect_refreshes_at_once(

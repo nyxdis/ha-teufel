@@ -7,15 +7,23 @@ from ipaddress import ip_address
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import SOURCE_USER, SOURCE_ZEROCONF
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import pytest
 
-from custom_components.teufel.const import DOMAIN
+from custom_components.teufel.const import API_TSSDK, CONF_API, DOMAIN
 
-from .conftest import CINEBAR_MEMBER_ID, HOST, FakeTeufelClient, make_entry
+from .conftest import (
+    CINEBAR_MEMBER_ID,
+    HOST,
+    STEREO_M_ID,
+    FakeTeufelClient,
+    FakeTssdkClient,
+    make_entry,
+    stereo_m_info,
+)
 
 NEW_HOST = "192.0.2.20"
 
@@ -71,6 +79,35 @@ async def test_user_flow_creates_entry(
     assert result["title"] == "Cinebar"
     assert result["data"] == {CONF_HOST: HOST}
     assert result["result"].unique_id == CINEBAR_MEMBER_ID
+
+
+@pytest.fixture
+def tssdk_flow(stereo_client: FakeTssdkClient) -> Generator[None]:
+    """Answer the config flow's probe like a STEREO M 2."""
+    with (
+        patch(
+            "custom_components.teufel.config_flow.get_device_info",
+            return_value=stereo_m_info(),
+        ),
+        patch(
+            "custom_components.teufel.config_flow.TssdkClient",
+            return_value=stereo_client,
+        ),
+    ):
+        yield
+
+
+TSSDK_DATA = {CONF_HOST: HOST, CONF_API: API_TSSDK, CONF_PORT: 8001}
+
+
+@pytest.mark.usefixtures("tssdk_flow")
+async def test_user_flow_creates_tssdk_entry(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}, data={CONF_HOST: HOST}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == TSSDK_DATA
+    assert result["result"].unique_id == STEREO_M_ID
 
 
 async def test_user_flow_with_unreachable_host_shows_error_then_recovers(
@@ -140,6 +177,44 @@ async def test_zeroconf_flow_asks_for_confirmation(hass: HomeAssistant) -> None:
     assert result["title"] == "Cinebar"
     assert result["data"] == {CONF_HOST: HOST}
     assert result["result"].unique_id == CINEBAR_MEMBER_ID
+
+
+def tssdk_zeroconf_info(**properties: str) -> ZeroconfServiceInfo:
+    """Discovery data as a STEREO M 2 announces it."""
+    props = {"deviceId": STEREO_M_ID, "deviceName": "STEREO M 2", **properties}
+    return ZeroconfServiceInfo(
+        ip_address=ip_address(HOST),
+        ip_addresses=[ip_address(HOST)],
+        port=8001,
+        hostname="stereo.local.",
+        type="_teufelstreaming._tcp.local.",
+        name="STEREO M 2._teufelstreaming._tcp.local.",
+        properties={k: v for k, v in props.items() if v},
+    )
+
+
+async def test_zeroconf_flow_creates_tssdk_entry(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=tssdk_zeroconf_info()
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "zeroconf_confirm"
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "STEREO M 2"
+    assert result["data"] == TSSDK_DATA
+    assert result["result"].unique_id == STEREO_M_ID
+
+
+async def test_zeroconf_tssdk_without_device_id_aborts(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": SOURCE_ZEROCONF},
+        data=tssdk_zeroconf_info(deviceId=""),
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "cannot_connect"
 
 
 async def test_zeroconf_for_configured_device_updates_host(

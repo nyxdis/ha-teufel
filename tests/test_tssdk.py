@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from typing import Any
 from unittest.mock import patch
@@ -293,6 +294,30 @@ async def test_unreachable_device_is_off_then_recovers(
     state = hass.states.get(player(hass))
     assert state.state == STATE_ON
     assert state.attributes[ATTR_MEDIA_VOLUME_LEVEL] == 0.2
+
+
+async def test_silent_dead_connection_is_dropped_then_reconnects(
+    hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
+) -> None:
+    # The speaker died without closing the socket: still "connected", reads fail.
+    stereo_client.offline = True
+    assert stereo_client.connected
+    async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not stereo_client.connected
+    assert hass.states.get(player(hass)).state == STATE_OFF
+    assert hass.states.get(eid(hass, "switch", "button_lock")).state == (
+        STATE_UNAVAILABLE
+    )
+
+    stereo_client.offline = False
+    async_fire_time_changed(hass, dt_util.utcnow() + SCAN_INTERVAL * 2)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert stereo_client.connects == 2
+    assert hass.states.get(player(hass)).state == STATE_ON
+    assert hass.states.get(eid(hass, "switch", "button_lock")).state != (
+        STATE_UNAVAILABLE
+    )
 
 
 async def test_closed_disconnect_is_ignored(
@@ -784,6 +809,30 @@ async def test_update_needs_power(
         await call(hass, "update", "install", entity_id=update)
 
 
+async def test_poll_keeps_values_pushed_while_it_reads(
+    hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
+) -> None:
+    coordinator = stereo.runtime_data
+    reading = asyncio.Event()
+    gate = asyncio.Event()
+    get = stereo_client.get
+
+    async def slow_get(name: str) -> Any:
+        value = await get(name)  # the value from before the event
+        if name == "audiocontrol.volume":
+            reading.set()
+            await gate.wait()
+        return value
+
+    with patch.object(stereo_client, "get", slow_get):
+        refresh = hass.async_create_task(coordinator.async_refresh())
+        await reading.wait()
+        stereo_client.push("audiocontrol.volume", 77)
+        gate.set()
+        await refresh
+    assert coordinator.data.get("audiocontrol.volume") == 77
+
+
 # --- diagnostics -----------------------------------------------------------
 
 
@@ -792,7 +841,13 @@ async def test_diagnostics_redacts_identifiers(
 ) -> None:
     stereo_client.push(
         "connectivity.bluetooth.devices",
-        [{"id": "1", "name": "Phone", "address": "02:00:00:00:00:05"}],
+        [
+            {
+                "name": "Phone",
+                "address": "02:00:00:00:00:05",
+                "connectionState": "Connected",
+            }
+        ],
     )
     await hass.async_block_till_done()
     diag = await async_get_config_entry_diagnostics(hass, stereo)

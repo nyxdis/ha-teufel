@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, replace
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -29,8 +29,8 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from ..const import DOMAIN, MANUFACTURER, POSITION_TOLERANCE_MS, SCAN_INTERVAL
-from ..coordinator import PlayPosition
+from ..const import DOMAIN, MANUFACTURER, SCAN_INTERVAL
+from ..coordinator import PlayPosition, is_jump
 from ..reachability import Reachability, entry_store
 from .const import (
     DEVICE_NAME,
@@ -76,7 +76,6 @@ class TssdkData:
     values: dict[str, Any]
     sources: tuple[str, ...] = ()
     position: PlayPosition | None = None
-    extra: dict[str, Any] = field(default_factory=dict)
 
     def has(self, name: str) -> bool:
         """Whether the device has property ``name``."""
@@ -113,6 +112,7 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         self._properties: list[str] = []
         self._sources: tuple[str, ...] = ()
         self._latest_position: PlayPosition | None = None
+        self._changed_in_poll: set[str] | None = None
         self._cancel_reconnect: Any = None
         self._probed = False
         self._stopping = False
@@ -242,6 +242,7 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         """Read all properties (reconnecting first if the session dropped)."""
         if self._stopping and self.data is not None:
             return self.data
+        self._changed_in_poll = set()
         try:
             if not self.client.connected:
                 await self.client.connect()
@@ -249,11 +250,22 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
                 values = await self._read(self._properties)
             else:
                 values = await self._probe()
+            if self.data is not None:
+                # Events that arrived during the read are newer than what it returned.
+                for name in (
+                    self._changed_in_poll & values.keys() & self.data.values.keys()
+                ):
+                    values[name] = self.data.values[name]
         except TssdkConnectionError as err:
+            if self.client.connected:
+                # A dead peer keeps the socket open: drop it so the next poll reconnects.
+                await self.client.disconnect()
             if self.data is None:
                 raise UpdateFailed(f"Cannot reach {self.client.host}: {err}") from err
             self._reachability.mark_offline(err)
             return self.data
+        finally:
+            self._changed_in_poll = None
         self._reachability.mark_online()
         self._latest_position = _position(values.get(POSITION))
         return TssdkData(
@@ -317,15 +329,21 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         for event in events:
             if event.topic == POSITION:
                 self._latest_position = _position(event.value)
-                if self._is_jump(self._latest_position):
+                playing = self.data.get(PLAYBACK_STATE) == "Playing"
+                if is_jump(self.data.position, self._latest_position, playing):
                     position, changed = self._latest_position, True
                 continue
             if event.topic in ITEM_EVENTS:
-                changed |= _apply_item_event(values, event)
+                if _apply_item_event(values, event):
+                    changed = True
+                    if self._changed_in_poll is not None:
+                        self._changed_in_poll.add(ITEM_EVENTS[event.topic][0])
                 continue
             if event.topic not in values:
                 continue
             values[event.topic] = event.value
+            if self._changed_in_poll is not None:
+                self._changed_in_poll.add(event.topic)
             changed = True
             if event.topic == PLAYBACK_STATE:
                 position = self._latest_position
@@ -333,16 +351,6 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
             self.async_set_updated_data(
                 replace(self.data, values=values, position=position)
             )
-
-    def _is_jump(self, actual: PlayPosition | None) -> bool:
-        """Whether a position differs from what Home Assistant extrapolates."""
-        reported = self.data.position
-        if actual is None or reported is None:
-            return (actual is None) != (reported is None)
-        expected = reported.ms
-        if self.data.get(PLAYBACK_STATE) == "Playing":
-            expected += int((actual.at - reported.at).total_seconds() * 1000)
-        return abs(actual.ms - expected) > POSITION_TOLERANCE_MS
 
     async def async_set(self, name: str, value: Any) -> None:
         """Write a property and show the new value right away."""

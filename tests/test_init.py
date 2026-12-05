@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+from typing import Any
 from unittest.mock import patch
 
-from aiostreamsdk import StreamSDKConnectionError
+from aiostreamsdk import Event, Node, StreamSDKConnectionError
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
@@ -119,6 +120,47 @@ async def test_event_listener_recovers_from_queue_errors(
     )
     assert coordinator.data.native("player:volume") == 40
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_poll_keeps_values_pushed_while_it_reads(
+    hass: HomeAssistant, cinebar: MockConfigEntry, cinebar_client: FakeTeufelClient
+) -> None:
+    coordinator = cinebar.runtime_data
+    reading = asyncio.Event()
+    gate = asyncio.Event()
+    get_nodes = cinebar_client.get_nodes
+
+    async def slow_get_nodes(*args: Any, **kwargs: Any) -> dict[str, Node]:
+        nodes = await get_nodes(*args, **kwargs)  # the values from before the event
+        reading.set()
+        await gate.wait()
+        return nodes
+
+    with patch.object(cinebar_client, "get_nodes", slow_get_nodes):
+        refresh = hass.async_create_task(coordinator.async_refresh())
+        await reading.wait()
+        coordinator.apply_events(
+            [
+                Event(
+                    "player:volume",
+                    "update",
+                    {"type": "i32_", "i32_": 77},
+                    has_value=True,
+                )
+            ]
+        )
+        gate.set()
+        await refresh
+    assert coordinator.data.native("player:volume") == 77
+
+
+async def test_setup_without_inputs_container_succeeds(
+    hass: HomeAssistant, cinebar_client: FakeTeufelClient
+) -> None:
+    del cinebar_client.rows["ui:"]
+    entry = await setup_device(hass, cinebar_client, make_entry())
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.data.inputs == []
 
 
 async def test_diagnostics_redacts_identifiers(
