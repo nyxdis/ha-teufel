@@ -15,6 +15,7 @@ from aiostreamsdk import (
     StreamSDKClient,
     StreamSDKConnectionError,
     StreamSDKError,
+    StreamSDKPathNotFoundError,
     unwrap,
 )
 from homeassistant.core import HomeAssistant, callback
@@ -225,7 +226,7 @@ class TeufelCoordinator(DataUpdateCoordinator[TeufelData]):
         )
         try:
             input_rows = await self.client.get_rows(PATH_INPUTS)
-        except StreamSDKApiError:
+        except StreamSDKPathNotFoundError:
             input_rows = []
         enum_paths = sorted(
             {node.enum_path for node in nodes.values() if node.enum_path}

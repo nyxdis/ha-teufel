@@ -256,6 +256,8 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
                     self._changed_in_poll & values.keys() & self.data.values.keys()
                 ):
                     values[name] = self.data.values[name]
+            if POSITION not in self._changed_in_poll:
+                self._latest_position = _position(values.get(POSITION))
         except TssdkConnectionError as err:
             if self.client.connected:
                 # A dead peer keeps the socket open: drop it so the next poll reconnects.
@@ -267,7 +269,6 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         finally:
             self._changed_in_poll = None
         self._reachability.mark_online()
-        self._latest_position = _position(values.get(POSITION))
         return TssdkData(
             values=values, sources=self._sources, position=self._latest_position
         )
@@ -329,6 +330,8 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         for event in events:
             if event.topic == POSITION:
                 self._latest_position = _position(event.value)
+                if self._changed_in_poll is not None:
+                    self._changed_in_poll.add(POSITION)
                 playing = self.data.get(PLAYBACK_STATE) == "Playing"
                 if is_jump(self.data.position, self._latest_position, playing):
                     position, changed = self._latest_position, True

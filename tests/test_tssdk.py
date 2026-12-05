@@ -833,6 +833,32 @@ async def test_poll_keeps_values_pushed_while_it_reads(
     assert coordinator.data.get("audiocontrol.volume") == 77
 
 
+async def test_poll_keeps_position_pushed_while_it_reads(
+    hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
+) -> None:
+    await start_playing(hass, stereo_client)
+    stereo_client.values["playback.position"] = 29  # the poll can read it now
+    coordinator = stereo.runtime_data
+    reading = asyncio.Event()
+    gate = asyncio.Event()
+    get = stereo_client.get
+
+    async def slow_get(name: str) -> Any:
+        value = await get(name)  # the position from before the event
+        if name == "playback.position":
+            reading.set()
+            await gate.wait()
+        return value
+
+    with patch.object(stereo_client, "get", slow_get):
+        refresh = hass.async_create_task(coordinator.async_refresh())
+        await reading.wait()
+        stereo_client.push("playback.position", 120)
+        gate.set()
+        await refresh
+    assert coordinator.data.position.ms == 120_000
+
+
 # --- diagnostics -----------------------------------------------------------
 
 
