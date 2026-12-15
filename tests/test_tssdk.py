@@ -885,6 +885,9 @@ async def test_diagnostics_redacts_identifiers(
             }
         ],
     )
+    stereo_client.push(
+        "playback.metadata", {**PLAYING_METADATA, "sourceDevice": "Kitchen iPhone"}
+    )
     await hass.async_block_till_done()
     diag = await async_get_config_entry_diagnostics(hass, stereo)
     text = repr(diag)
@@ -898,6 +901,7 @@ async def test_diagnostics_redacts_identifiers(
         STEREO_M_ID,
         "Phone",
         "'Home'",
+        "Kitchen iPhone",
     ):
         assert secret not in text, secret
     assert diag["properties"]["audiocontrol.volume"] == 31
