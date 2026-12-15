@@ -490,11 +490,41 @@ async def test_presets_as_sources(
     hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
 ) -> None:
     stereo_client.push(
-        "playback.presets", [{"id": "p1", "name": "Radio Bob"}, {"name": "no id"}]
+        "playback.presets",
+        [
+            {"id": "p1", "name": "Radio Bob"},
+            {"name": "no id"},
+            # What a STEREO M 2 stores: no name, the station is in the metadata.
+            {
+                "id": "button-0",
+                "source": "TuneIn",
+                "context": {"guideId": "s250285", "startPosition": 0},
+                "metadata": {"station": "1A 80er Hits", "title": "radio SAW 80er"},
+            },
+            {"id": "button-1", "metadata": {"title": "Only a title"}},
+            {"id": "button-2", "metadata": {}},
+        ],
     )
     await hass.async_block_till_done()
     state = hass.states.get(player(hass))
-    assert state.attributes[ATTR_INPUT_SOURCE_LIST] == ["AUX", "Optical", "Radio Bob"]
+    assert state.attributes[ATTR_INPUT_SOURCE_LIST] == [
+        "AUX",
+        "Optical",
+        "Radio Bob",
+        "1A 80er Hits",
+        "Only a title",
+    ]
+    await call(
+        hass,
+        MP_DOMAIN,
+        SERVICE_SELECT_SOURCE,
+        entity_id=player(hass),
+        **{ATTR_INPUT_SOURCE: "1A 80er Hits"},
+    )
+    assert stereo_client.calls[-1] == (
+        "playback.presets.start",
+        ({"id": "button-0", "resume": False},),
+    )
     await call(
         hass,
         MP_DOMAIN,
@@ -779,7 +809,7 @@ async def test_update_idle(hass: HomeAssistant, stereo: MockConfigEntry) -> None
     assert state.attributes["latest_version"] == "1.5.1"
 
 
-async def test_update_available_and_install(
+async def test_update_available_but_not_installable(
     hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
 ) -> None:
     update = eid(hass, "update", "firmware")
@@ -795,13 +825,13 @@ async def test_update_available_and_install(
     assert state.attributes["latest_version"] == "1.6.0"
     assert state.attributes["in_progress"] is True
     assert state.attributes["update_percentage"] == 40
-    with pytest.raises(HomeAssistantError, match="ready"):
-        await call(hass, "update", "install", entity_id=update)
 
     stereo_client.push("system.update.state", "ReadyToInstall")
     await hass.async_block_till_done()
-    await call(hass, "update", "install", entity_id=update)
-    assert stereo_client.calls[-1] == ("system.update.accept", ())
+    calls = len(stereo_client.calls)
+    with pytest.raises(HomeAssistantError):
+        await call(hass, "update", "install", entity_id=update)
+    assert len(stereo_client.calls) == calls
 
     entity = hass.data["entity_components"]["update"].get_entity(update)
     assert await entity.async_release_notes() == "Fixes"
@@ -817,8 +847,6 @@ async def test_update_needs_power(
         hass.states.get(update).attributes["latest_version"]
         == "newer version available"
     )
-    with pytest.raises(HomeAssistantError, match="mains power"):
-        await call(hass, "update", "install", entity_id=update)
 
 
 async def test_poll_keeps_values_pushed_while_it_reads(
@@ -887,6 +915,9 @@ async def test_diagnostics_redacts_identifiers(
             }
         ],
     )
+    stereo_client.push(
+        "playback.metadata", {**PLAYING_METADATA, "sourceDevice": "Kitchen iPhone"}
+    )
     await hass.async_block_till_done()
     diag = await async_get_config_entry_diagnostics(hass, stereo)
     text = repr(diag)
@@ -900,6 +931,7 @@ async def test_diagnostics_redacts_identifiers(
         STEREO_M_ID,
         "Phone",
         "'Home'",
+        "Kitchen iPhone",
     ):
         assert secret not in text, secret
     assert diag["properties"]["audiocontrol.volume"] == 31

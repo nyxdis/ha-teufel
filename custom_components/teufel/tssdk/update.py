@@ -1,4 +1,4 @@
-"""Firmware update entity for TSSDK devices."""
+"""Firmware status entity for TSSDK devices."""
 
 from __future__ import annotations
 
@@ -12,11 +12,9 @@ from homeassistant.components.update import (
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import (
-    UPDATE_ACCEPT,
     UPDATE_INSTALLED,
     UPDATE_PENDING,
     UPDATE_PROGRESS,
@@ -28,9 +26,8 @@ from .entity import TssdkEntity
 if TYPE_CHECKING:
     from .. import TeufelConfigEntry
 
-READY = "ReadyToInstall"
 DOWNLOADING = "Downloading"
-UPDATE_STATES = frozenset({DOWNLOADING, READY, "AcPowerDisconnected"})
+UPDATE_STATES = frozenset({DOWNLOADING, "ReadyToInstall", "AcPowerDisconnected"})
 
 DESCRIPTION = UpdateEntityDescription(
     key="firmware",
@@ -54,12 +51,10 @@ async def async_setup_update(
 
 
 class TssdkFirmwareUpdate(TssdkEntity, UpdateEntity):
-    """Firmware status; installs an update the device has downloaded."""
+    """Firmware status. Installing is left to the Teufel Home app."""
 
     _attr_supported_features = (
-        UpdateEntityFeature.INSTALL
-        | UpdateEntityFeature.PROGRESS
-        | UpdateEntityFeature.RELEASE_NOTES
+        UpdateEntityFeature.PROGRESS | UpdateEntityFeature.RELEASE_NOTES
     )
 
     def __init__(self, coordinator: TssdkCoordinator) -> None:
@@ -88,7 +83,7 @@ class TssdkFirmwareUpdate(TssdkEntity, UpdateEntity):
 
     @property
     def in_progress(self) -> bool:
-        """True while the device downloads (a ready update can be installed)."""
+        """True while the device downloads."""
         return bool(self.prop_value == DOWNLOADING)
 
     @property
@@ -103,13 +98,3 @@ class TssdkFirmwareUpdate(TssdkEntity, UpdateEntity):
         """Description of the pending update."""
         description = self._pending.get("description")
         return str(description) if description else None
-
-    async def async_install(
-        self, version: str | None, backup: bool, **kwargs: Any
-    ) -> None:
-        """Install the downloaded update (the device restarts)."""
-        if self.prop_value == "AcPowerDisconnected":
-            raise HomeAssistantError("Connect the device to mains power first")
-        if self.prop_value != READY:
-            raise HomeAssistantError("No firmware update is ready to install")
-        await self.coordinator.async_call(UPDATE_ACCEPT)

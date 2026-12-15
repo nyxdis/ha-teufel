@@ -221,17 +221,13 @@ class TssdkItemNumber(TssdkEntity, NumberEntity):
     @property
     def native_value(self) -> float | None:
         """Return the current value."""
-        item = self._item
-        value = next(
-            (item[k] for k in (self._value_key, "level", "gain") if k in item), None
-        )
+        value = self._item.get(self._value_key)
         return value if isinstance(value, int | float) else None
 
     async def async_set_native_value(self, value: float) -> None:
         """Write the new value."""
-        set_key = "gain" if self._value_key == "gain" else "level"
         await self.coordinator.async_set_item(
-            self._procedure, {"id": self._item_id, set_key: int(round(value))}
+            self._procedure, {"id": self._item_id, self._value_key: int(round(value))}
         )
 
 

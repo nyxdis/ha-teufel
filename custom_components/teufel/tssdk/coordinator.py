@@ -34,12 +34,8 @@ from ..coordinator import PlayPosition, is_jump
 from ..reachability import Reachability, entry_store
 from .const import (
     DEVICE_NAME,
-    DISTANCE,
-    DISTANCES,
     EQ_BAND,
     EQ_BANDS,
-    LEVEL,
-    LEVELS,
     MAX_PARALLEL_READS,
     PLAYBACK_STATE,
     POSITION,
@@ -59,8 +55,6 @@ _LOGGER = logging.getLogger(__name__)
 # Events that change one entry of a list property: topic -> (list, value key).
 ITEM_EVENTS: dict[str, tuple[str, tuple[str, ...]]] = {
     EQ_BAND: (EQ_BANDS, ("gain",)),
-    LEVEL: (LEVELS, ("level",)),
-    DISTANCE: (DISTANCES, ("distance", "level")),
 }
 
 
@@ -173,7 +167,7 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
         """What decides which entities exist: properties and list entries."""
         entries = tuple(
             (name, tuple(str(i.get("id")) for i in items if isinstance(i, dict)))
-            for name in (EQ_BANDS, LEVELS, DISTANCES)
+            for name in (EQ_BANDS,)
             if isinstance(items := values.get(name), list)
         )
         return (tuple(sorted(values)), entries)
@@ -371,7 +365,7 @@ class TssdkCoordinator(DataUpdateCoordinator[TssdkData]):
             raise HomeAssistantError(f"Could not run {procedure}: {err}") from err
 
     async def async_set_item(self, procedure: str, item: dict[str, Any]) -> None:
-        """Write one entry of a list property (EQ band, level, distance)."""
+        """Write one entry of a list property (EQ band)."""
         await self.async_call(procedure, item)
         topic = procedure.removesuffix(".set")
         self.apply_events([Event(topic, [item])])

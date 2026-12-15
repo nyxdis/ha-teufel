@@ -22,6 +22,8 @@ REDACT_KEYS = {
     "device_id",
     "spotify.username",
     "device.id",
+    "sourceDevice",
+    "imageUrl",
 }
 
 

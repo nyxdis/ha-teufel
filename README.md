@@ -36,8 +36,9 @@ and are used here only to show which devices the integration works with.
 - **Sensors**: decoder, sample rate, channels, wireless speaker connections,
   battery level and charging (Motiv Home), Wi-Fi signal, IP address, connected
   Bluetooth device, firmware versions and update channel.
-- **Firmware updates**: an update entity that downloads and installs
-  firmware the device has found.
+- **Firmware updates**: an update entity that shows firmware the device has
+  found. On StreamSDK devices it also downloads and installs it; on TSSDK
+  devices, install with the Teufel Home app.
 - **Buttons**: reboot, check for firmware updates, factory reset.
 - **Discovery**: devices are found automatically via zeroconf.
 

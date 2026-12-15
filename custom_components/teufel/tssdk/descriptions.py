@@ -234,13 +234,6 @@ ITEM_NUMBERS: dict[str, tuple[str, str, str, bool]] = {
         "EQ",
         True,
     ),
-    "audiocontrol.levels": ("audiocontrol.level.set", "level", "Level", False),
-    "audiocontrol.distances": (
-        "audiocontrol.distance.set",
-        "distance",
-        "Distance",
-        False,
-    ),
 }
 
 
