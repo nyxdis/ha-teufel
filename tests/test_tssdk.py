@@ -490,11 +490,41 @@ async def test_presets_as_sources(
     hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
 ) -> None:
     stereo_client.push(
-        "playback.presets", [{"id": "p1", "name": "Radio Bob"}, {"name": "no id"}]
+        "playback.presets",
+        [
+            {"id": "p1", "name": "Radio Bob"},
+            {"name": "no id"},
+            # What a STEREO M 2 stores: no name, the station is in the metadata.
+            {
+                "id": "button-0",
+                "source": "TuneIn",
+                "context": {"guideId": "s250285", "startPosition": 0},
+                "metadata": {"station": "1A 80er Hits", "title": "radio SAW 80er"},
+            },
+            {"id": "button-1", "metadata": {"title": "Only a title"}},
+            {"id": "button-2", "metadata": {}},
+        ],
     )
     await hass.async_block_till_done()
     state = hass.states.get(player(hass))
-    assert state.attributes[ATTR_INPUT_SOURCE_LIST] == ["AUX", "Optical", "Radio Bob"]
+    assert state.attributes[ATTR_INPUT_SOURCE_LIST] == [
+        "AUX",
+        "Optical",
+        "Radio Bob",
+        "1A 80er Hits",
+        "Only a title",
+    ]
+    await call(
+        hass,
+        MP_DOMAIN,
+        SERVICE_SELECT_SOURCE,
+        entity_id=player(hass),
+        **{ATTR_INPUT_SOURCE: "1A 80er Hits"},
+    )
+    assert stereo_client.calls[-1] == (
+        "playback.presets.start",
+        ({"id": "button-0", "resume": False},),
+    )
     await call(
         hass,
         MP_DOMAIN,

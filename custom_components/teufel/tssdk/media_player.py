@@ -131,9 +131,20 @@ class TssdkMediaPlayer(TssdkEntity, MediaPlayerEntity):
         value = self._get(PRESETS)
         if not isinstance(value, list):
             return []
-        return [
-            p for p in value if isinstance(p, dict) and p.get("id") and p.get("name")
-        ]
+        presets = []
+        for preset in value:
+            if not isinstance(preset, dict) or not preset.get("id"):
+                continue
+            metadata = preset.get("metadata")
+            if not isinstance(metadata, dict):
+                metadata = {}
+            # A STEREO M 2 stores no name: the station or title stands in.
+            name = (
+                preset.get("name") or metadata.get("station") or metadata.get("title")
+            )
+            if name:
+                presets.append({"id": preset["id"], "name": str(name)})
+        return presets
 
     @property
     def _startable_sources(self) -> list[str]:
