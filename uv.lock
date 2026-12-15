@@ -231,14 +231,14 @@ wheels = [
 
 [[package]]
 name = "aiostreamsdk"
-version = "0.2.0"
+version = "0.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f4/ca/657eae8ae64a07592d63143f954d2999ad3a9a1b1acb6e79f67f9968f332/aiostreamsdk-0.2.0.tar.gz", hash = "sha256:ef9fe57aed71debb9d60572f96caeda1b7f73d43f900db88bd8129b21e1343f9", size = 141112, upload-time = "2026-12-05T22:59:42.052Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3c/9b/e282078f2c07d154cb2d388932adc94858409b364a2d428f12e981a39b6b/aiostreamsdk-0.2.1.tar.gz", hash = "sha256:5c6edf71661aa2cd9667c022627d6be88803db4279d252fc342762099d61ebb0", size = 141571, upload-time = "2026-12-15T15:28:43.894Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f9/e7/87a4fcb9db75823b6d8fa789da681b5a3e1d3d55213d5fc67c0e1fcebe41/aiostreamsdk-0.2.0-py3-none-any.whl", hash = "sha256:69c5f6332de8649462689920688f2e201f88d9597216137edeb6496457d89397", size = 10754, upload-time = "2026-12-05T22:59:41.156Z" },
+    { url = "https://files.pythonhosted.org/packages/16/20/b26407bebdd1a8b965c8be8fd44d4f0c4619e13c52bd76cbf75e36299c05/aiostreamsdk-0.2.1-py3-none-any.whl", hash = "sha256:5ef7fc22a494b928f13581db89f68a5d7a84481e6854fc616e7c982e33e4b846", size = 10940, upload-time = "2026-12-15T15:28:42.94Z" },
 ]
 
 [[package]]
@@ -1303,7 +1303,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aiostreamsdk", specifier = "==0.2.0" },
+    { name = "aiostreamsdk", specifier = "==0.2.1" },
     { name = "aiotssdk", specifier = "==0.1.1" },
     { name = "bandit", specifier = ">=1.9" },
     { name = "mypy", specifier = ">=1.19" },
