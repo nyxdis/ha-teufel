@@ -35,7 +35,6 @@ UPDATE_PROGRESS: Final = "system.update.progress"
 UPDATE_INSTALLED: Final = "system.update.version.installed"
 UPDATE_PENDING: Final = "system.update.version.pending"
 UPDATE_CHECK: Final = "system.update.check"
-UPDATE_ACCEPT: Final = "system.update.accept"
 
 PLAY_PAUSE: Final = "playback.pause"
 PLAY_RESUME: Final = "playback.resume"

@@ -779,7 +779,7 @@ async def test_update_idle(hass: HomeAssistant, stereo: MockConfigEntry) -> None
     assert state.attributes["latest_version"] == "1.5.1"
 
 
-async def test_update_available_and_install(
+async def test_update_available_but_not_installable(
     hass: HomeAssistant, stereo: MockConfigEntry, stereo_client: FakeTssdkClient
 ) -> None:
     update = eid(hass, "update", "firmware")
@@ -795,13 +795,13 @@ async def test_update_available_and_install(
     assert state.attributes["latest_version"] == "1.6.0"
     assert state.attributes["in_progress"] is True
     assert state.attributes["update_percentage"] == 40
-    with pytest.raises(HomeAssistantError, match="ready"):
-        await call(hass, "update", "install", entity_id=update)
 
     stereo_client.push("system.update.state", "ReadyToInstall")
     await hass.async_block_till_done()
-    await call(hass, "update", "install", entity_id=update)
-    assert stereo_client.calls[-1] == ("system.update.accept", ())
+    calls = len(stereo_client.calls)
+    with pytest.raises(HomeAssistantError):
+        await call(hass, "update", "install", entity_id=update)
+    assert len(stereo_client.calls) == calls
 
     entity = hass.data["entity_components"]["update"].get_entity(update)
     assert await entity.async_release_notes() == "Fixes"
@@ -817,8 +817,6 @@ async def test_update_needs_power(
         hass.states.get(update).attributes["latest_version"]
         == "newer version available"
     )
-    with pytest.raises(HomeAssistantError, match="mains power"):
-        await call(hass, "update", "install", entity_id=update)
 
 
 async def test_poll_keeps_values_pushed_while_it_reads(
