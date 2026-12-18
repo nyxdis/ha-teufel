@@ -1,5 +1,6 @@
 # Teufel for Home Assistant
 
+[![HACS Default](https://img.shields.io/badge/HACS-Default-blue?logo=homeassistantcommunitystore&logoColor=ccc)](https://hacs.xyz)
 [![CI](https://github.com/nyxdis/ha-teufel/actions/workflows/ci.yml/badge.svg)](https://github.com/nyxdis/ha-teufel/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nyxdis/ha-teufel/badge)](https://scorecard.dev/viewer/?uri=github.com/nyxdis/ha-teufel)
 
@@ -62,13 +63,33 @@ Raumfeld devices use a different app and platform; see
 
 ## Installation
 
-Through Marketplace (formerly HACS):
+### Step 1: Install the integration
 
-1. Marketplace → ⋮ → *Custom repositories* → add
-   `https://github.com/nyxdis/ha-teufel` as type *Integration*.
-2. Install **Teufel** and restart Home Assistant.
-3. Discovered devices show up under *Settings → Devices & services*. To add
-   one by hand, choose *Add integration → Teufel* and enter its IP address.
+#### Option 1: Marketplace (formerly HACS)
+
+[![Open your Home Assistant instance and open this repository in Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nyxdis&repository=ha-teufel&category=integration)
+
+1. Click the button above, or search for **Teufel** in Marketplace.
+2. Download the integration. The latest release is selected automatically.
+3. Restart Home Assistant.
+
+#### Option 2: Manually
+
+1. Download the source code (zip) of the
+   [latest release](https://github.com/nyxdis/ha-teufel/releases/latest) and
+   unpack it.
+2. Copy its `custom_components/teufel` folder into the `custom_components`
+   folder of your Home Assistant configuration (next to `configuration.yaml`;
+   create the folder if it does not exist).
+3. Restart Home Assistant.
+
+### Step 2: Add your devices
+
+Discovered devices show up under *Settings → Devices & services*; confirm
+them there. To add one by hand, click the button below or choose
+*Add integration → Teufel*, and enter its IP address.
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=teufel)
 
 If the device's IP address changes, discovery updates it. You can also change
 it with *Reconfigure*.
